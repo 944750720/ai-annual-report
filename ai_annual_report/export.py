@@ -62,7 +62,7 @@ def render_pngs(html: Path, out_dir: Path, lang: str = "zh", grid: bool = True) 
         return []
     url = html.resolve().as_uri()
     written: list[Path] = []
-    profile = tempfile.mkdtemp(prefix="ai-wrapped-chrome-")
+    profile = tempfile.mkdtemp(prefix="ai-annual-report-chrome-")
     try:
         n = NAMES.get(lang, NAMES["en"])
         jobs = [("summary", out_dir / n["summary"]), ("long", out_dir / n["long"])]

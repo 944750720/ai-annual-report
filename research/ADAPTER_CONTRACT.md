@@ -1,6 +1,6 @@
 # Adapter 约定
 
-每个 harness 一个文件 `ai_wrapped/adapters/<name>.py`，只用 Python 3.12 标准库。
+每个 harness 一个文件 `ai_annual_report/adapters/<name>.py`，只用 Python 3.12 标准库。
 
 ```python
 """One-line English docstring."""

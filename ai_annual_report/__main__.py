@@ -1,4 +1,4 @@
-"""Command line entry: python3 -m ai_wrapped."""
+"""Command line entry: python3 -m ai_annual_report."""
 
 from __future__ import annotations
 
@@ -43,7 +43,7 @@ def _system_lang() -> str:
 
 def _scan(args, adapters, labels):
     say = (lambda *a, **k: None) if args.brief else print
-    say(f"AI Wrapped {args.year} · 本地只读扫描，网络已禁用，只取时间、模型、用量和标题\n")
+    say(f"AI Annual Report {args.year} · 本地只读扫描，网络已禁用，只取时间、模型、用量和标题\n")
     sessions = []
     detected = []
     t0 = time.time()
@@ -81,9 +81,9 @@ def _scan(args, adapters, labels):
 
 def main(argv: list[str] | None = None) -> int:
     """Collect every installed harness, aggregate one year and write the HTML report."""
-    ap = argparse.ArgumentParser(prog="python3 -m ai_wrapped", description="本地生成 AI 年度报告（不联网，只读）")
+    ap = argparse.ArgumentParser(prog="python3 -m ai_annual_report", description="本地生成 AI 年度报告（不联网，只读）")
     ap.add_argument("--year", type=int, default=datetime.now().year, help="统计年份，默认今年")
-    ap.add_argument("--out", type=Path, default=None, help="输出 HTML 路径（不带 --share 时），默认 ~/AI-Wrapped/<年份>/ai-wrapped-<年份>.html")
+    ap.add_argument("--out", type=Path, default=None, help="输出 HTML 路径（不带 --share 时），默认 ~/AI-Annual-Report/<年份>/ai-annual-report-<年份>.html")
     ap.add_argument("--only", default="", help="只跑指定 harness，逗号分隔，如 claude-code,codex")
     ap.add_argument("--skip", default="", help="跳过指定 harness，逗号分隔")
     ap.add_argument("--strict", action="store_true", help="严格脱敏：HTML 里完全不写入项目名和非通用关键词")
@@ -91,7 +91,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--include-cloud", action="store_true", help="把云端同步回本机的全部历史（如 Grok Bot）都算进来；默认只算本机开始有记录之后的部分")
     ap.add_argument("--no-icons", action="store_true", help="不在页面里放 AI 软件的图标")
     ap.add_argument("--share", action="store_true", help="生成可直接分享的一整套素材：严格脱敏 HTML、总结卡、长图、九宫格 PNG")
-    ap.add_argument("--out-dir", type=Path, default=None, help="输出目录，默认 ~/AI-Wrapped/<年份>（示例数据为 ~/AI-Wrapped/demo）")
+    ap.add_argument("--out-dir", type=Path, default=None, help="输出目录，默认 ~/AI-Annual-Report/<年份>（示例数据为 ~/AI-Annual-Report/demo）")
     ap.add_argument("--demo", action="store_true", help="用内置示例数据生成（不读本机任何记录），用于预览和截图")
     ap.add_argument("--lang", choices=["auto", "zh", "ja", "en"], default="auto", help="页面和分享图的语言：zh 中文、ja 日本語、en English；默认跟随系统语言")
     ap.add_argument("--open", action="store_true", help="生成后用系统文件管理器打开输出目录")
@@ -116,7 +116,7 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.demo:
         if not args.brief:
-            print(f"AI Wrapped {args.year} · 示例数据模式，不读取本机任何记录\n")
+            print(f"AI Annual Report {args.year} · 示例数据模式，不读取本机任何记录\n")
         sessions = demo_sessions(args.year, lang=_system_lang() if args.lang == "auto" else args.lang)
         detected = sorted({s.harness for s in sessions})
     else:
@@ -129,7 +129,7 @@ def main(argv: list[str] | None = None) -> int:
         say(f"本机口径：从 {sc['local_start']} 起统计，{'、'.join(sc['cloud_harnesses'])} 云端同步的更早 {sc['cloud_trimmed_days']} 天历史未计入（加 --include-cloud 可计入）")
     report["lang"] = _system_lang() if args.lang == "auto" else args.lang
     report["icons"] = {} if args.no_icons else icons_for([h["id"] for h in report["harnesses"]])
-    out_dir = args.out_dir or (Path.home() / "AI-Wrapped" / ("demo" if args.demo else str(args.year)))
+    out_dir = args.out_dir or (Path.home() / "AI-Annual-Report" / ("demo" if args.demo else str(args.year)))
     t = report["totals"]
     say(f"\n{args.year} 年：{t['sessions']} 个会话 · {t['user_messages']} 条提问 · {t['tokens']:,} token · 估算 ${t['cost_usd']:,}")
     say(f"年度人格：{report['persona']['title']}\n")
@@ -140,8 +140,8 @@ def main(argv: list[str] | None = None) -> int:
     out = None
     if args.share:
         nm = NAMES.get(report["lang"], NAMES["en"])
-        private = render_html(report, out_dir / f"{nm['private']}-ai-wrapped-{args.year}.html")
-        public = render_html(strip_sensitive(report), out_dir / f"{nm['share']}-ai-wrapped-{args.year}.html")
+        private = render_html(report, out_dir / f"{nm['private']}-ai-annual-report-{args.year}.html")
+        public = render_html(strip_sensitive(report), out_dir / f"{nm['share']}-ai-annual-report-{args.year}.html")
         say(f"仅自己看（含原始标题，可切换脱敏）：{private.resolve()}")
         say(f"分享用（严格脱敏，可直接发给别人）：{public.resolve()}")
         say("正在用本机浏览器离线渲染分享图……")
@@ -158,7 +158,7 @@ def main(argv: list[str] | None = None) -> int:
     else:
         if args.strict:
             report = strip_sensitive(report)
-        out = args.out or out_dir / f"ai-wrapped-{args.year}.html"
+        out = args.out or out_dir / f"ai-annual-report-{args.year}.html"
         render_html(report, out)
         say(f"已生成：{out.resolve()}")
     if args.open:
@@ -173,14 +173,14 @@ def main(argv: list[str] | None = None) -> int:
         top_h = report["harnesses"][0]["name"] if report["harnesses"] else "—"
         top_m = report["models"][0]["name"] if report["models"] else "—"
         night = report.get("latest_night") or {}
-        print(f"AI Wrapped {args.year}{'（示例数据）' if args.demo else ''}：读到 {len(report['detected'])} 个 AI 软件")
+        print(f"AI Annual Report {args.year}{'（示例数据）' if args.demo else ''}：读到 {len(report['detected'])} 个 AI 软件")
         print(f"年度人格：{report['persona']['i18n'][report['lang']]['title']}；年度 AI：{top_h}；本命模型：{top_m}")
         print(f"会话 {t['sessions']} · 提问 {t['user_messages']} · token {t['tokens']:,} · 按 API 价估算 ${t['cost_usd']:,} · 活跃 {t['active_days']} 天 · 最晚 {night.get('time', '—')}")
         if args.share:
             imgs = f"{nm['summary']}、{nm['grid']}/01-09.png、{nm['long']}" if pngs else "（未生成 PNG：没有可用的 Chrome/Edge/Chromium，可在 HTML 里点「导出分享图」）"
             print(f"输出目录：{out_dir.resolve()}")
             print(f"  分享图：{imgs}")
-            print(f"  {nm['share']}-ai-wrapped-{args.year}.html（严格脱敏，可外发）；{nm['private']}-ai-wrapped-{args.year}.html（勿外发）")
+            print(f"  {nm['share']}-ai-annual-report-{args.year}.html（严格脱敏，可外发）；{nm['private']}-ai-annual-report-{args.year}.html（勿外发）")
         else:
             print(f"输出：{out.resolve()}")
     return 0

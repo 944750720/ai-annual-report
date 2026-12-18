@@ -141,7 +141,7 @@ def open_sqlite(path: Path) -> sqlite3.Connection | None:
         return None
     try:
         if _SNAPSHOT_DIR is None:
-            _SNAPSHOT_DIR = Path(tempfile.mkdtemp(prefix="ai-wrapped-"))
+            _SNAPSHOT_DIR = Path(tempfile.mkdtemp(prefix="ai-annual-report-"))
         dest_dir = Path(tempfile.mkdtemp(dir=_SNAPSHOT_DIR))
         dest = dest_dir / path.name
         shutil.copy2(path, dest)

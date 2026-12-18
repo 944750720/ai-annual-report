@@ -4,7 +4,7 @@
 const { spawnSync } = require("child_process");
 const path = require("path");
 
-const script = path.join(__dirname, "..", "scripts", "wrapped.py");
+const script = path.join(__dirname, "..", "scripts", "run.py");
 const args = process.argv.slice(2);
 if (!args.includes("--no-open")) args.push("--open");
 else args.splice(args.indexOf("--no-open"), 1);

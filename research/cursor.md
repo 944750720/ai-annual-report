@@ -1,6 +1,6 @@
 # Cursor（现名 Grok Build）
 
-adapter：`ai_wrapped/adapters/cursor.py`，NAME=`cursor`，LABEL=`Cursor`。Cursor 已改名 Grok Build，但测试机目录、数据库结构仍是 Cursor 的（`~/Library/Application Support/Cursor`、`~/.cursor`），展示名先沿用 "Cursor"。
+adapter：`ai_annual_report/adapters/cursor.py`，NAME=`cursor`，LABEL=`Cursor`。Cursor 已改名 Grok Build，但测试机目录、数据库结构仍是 Cursor 的（`~/Library/Application Support/Cursor`、`~/.cursor`），展示名先沿用 "Cursor"。
 
 ## 数据路径与格式
 

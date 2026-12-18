@@ -11,7 +11,7 @@ from .util import cleanup_snapshots
 
 def block_network() -> None:
     def refuse(*_a, **_k):
-        raise RuntimeError("ai-wrapped is offline by design: network access is disabled")
+        raise RuntimeError("ai-annual-report is offline by design: network access is disabled")
 
     socket.socket.connect = refuse
     socket.socket.connect_ex = refuse

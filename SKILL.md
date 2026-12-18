@@ -5,15 +5,15 @@ description: 生成「AI 版网易云年度报告」和朋友圈/小红书分享
 
 # AI 年度报告（ai-annual-report）
 
-只需运行脚本并转述它的输出。不要读 `ai_wrapped/`、`research/` 或 `README.md`，除非用户要改功能或排错。
+只需运行脚本并转述它的输出。不要读 `ai_annual_report/`、`research/` 或 `README.md`，除非用户要改功能或排错。
 
 ## 运行
 
 ```bash
-python3 <本 skill 目录>/scripts/wrapped.py
+python3 <本 skill 目录>/scripts/run.py
 ```
 
-脚本会在十几秒内生成全套分享素材，只打印 6 行摘要：年度人格、年度 AI、本命模型、几项关键数字和输出目录（默认 `~/AI-Wrapped/<年份>/`）。
+脚本会在十几秒内生成全套分享素材，只打印 6 行摘要：年度人格、年度 AI、本命模型、几项关键数字和输出目录（默认 `~/AI-Annual-Report/<年份>/`）。
 
 可加的参数，按用户需求选：
 
