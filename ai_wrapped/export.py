@@ -18,6 +18,12 @@ BROWSERS = [
 ]
 WHICH = ["google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "microsoft-edge", "brave-browser"]
 
+NAMES = {
+    "zh": {"summary": "总结卡.png", "long": "长图.jpg", "grid": "九宫格", "share": "分享用", "private": "仅自己看"},
+    "ja": {"summary": "サマリー.png", "long": "縦長.jpg", "grid": "グリッド", "share": "シェア用", "private": "自分用"},
+    "en": {"summary": "summary.png", "long": "long.jpg", "grid": "grid", "share": "share", "private": "private"},
+}
+
 GRID = ["cover", "tokens", "harness", "model", "cost", "task", "night", "persona", "summary"]
 
 
@@ -46,7 +52,7 @@ def _run(browser: str, profile: str, url: str, extra: list[str], budget: int = 8
     return out.stdout
 
 
-def render_pngs(html: Path, out_dir: Path, grid: bool = True) -> list[Path]:
+def render_pngs(html: Path, out_dir: Path, lang: str = "zh", grid: bool = True) -> list[Path]:
     """Render the summary card, the long image and the 3x3 grid cards next to each other.
 
     Returns the written PNG paths; an empty list when no browser is available.
@@ -58,9 +64,10 @@ def render_pngs(html: Path, out_dir: Path, grid: bool = True) -> list[Path]:
     written: list[Path] = []
     profile = tempfile.mkdtemp(prefix="ai-wrapped-chrome-")
     try:
-        jobs = [("summary", out_dir / "总结卡.png"), ("long", out_dir / "长图.jpg")]
+        n = NAMES.get(lang, NAMES["en"])
+        jobs = [("summary", out_dir / n["summary"]), ("long", out_dir / n["long"])]
         if grid:
-            jobs += [(f"card-{cid}", out_dir / "九宫格" / f"{i + 1:02d}.png") for i, cid in enumerate(GRID)]
+            jobs += [(f"card-{cid}", out_dir / n["grid"] / f"{i + 1:02d}.png") for i, cid in enumerate(GRID)]
         for key, dest in jobs:
             for budget in (8000, 15000, 30000):
                 dom = _run(browser, profile, f"{url}#render-{key}", ["--window-size=1080,1920", "--dump-dom"], budget)

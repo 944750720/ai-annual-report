@@ -15,9 +15,30 @@ from .adapters import load_adapters
 from .runner import block_network as _block_network, run_adapter as _run_adapter
 from .render import render_html, strip_sensitive
 from .demo import demo_sessions
-from .export import render_pngs
+from .export import NAMES, render_pngs
 from .icons import icons_for
 from .stats import build_report
+
+
+def _system_lang() -> str:
+    """Pick zh, ja or en from the macOS preferred languages, then from the LANG variable."""
+    prefs = []
+    try:
+        import plistlib
+        data = plistlib.loads((Path.home() / "Library" / "Preferences" / ".GlobalPreferences.plist").read_bytes())
+        prefs = [str(x) for x in data.get("AppleLanguages", [])]
+    except Exception:
+        prefs = []
+    prefs.append(os.environ.get("LC_ALL") or os.environ.get("LANG") or "")
+    for p in prefs:
+        low = p.lower()
+        if low.startswith("zh"):
+            return "zh"
+        if low.startswith("ja"):
+            return "ja"
+        if low.startswith("en"):
+            return "en"
+    return "en"
 
 
 def _scan(args, adapters, labels):
@@ -72,6 +93,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--share", action="store_true", help="生成可直接分享的一整套素材：严格脱敏 HTML、总结卡、长图、九宫格 PNG")
     ap.add_argument("--out-dir", type=Path, default=None, help="输出目录，默认 ~/AI-Wrapped/<年份>（示例数据为 ~/AI-Wrapped/demo）")
     ap.add_argument("--demo", action="store_true", help="用内置示例数据生成（不读本机任何记录），用于预览和截图")
+    ap.add_argument("--lang", choices=["auto", "zh", "ja", "en"], default="auto", help="页面和分享图的语言：zh 中文、ja 日本語、en English；默认跟随系统语言")
+    ap.add_argument("--open", action="store_true", help="生成后用系统文件管理器打开输出目录")
     ap.add_argument("--brief", action="store_true", help="精简输出：只打印几行结果摘要，适合 agent 调用")
     ap.add_argument("--list", action="store_true", help="只列出支持的 harness 和检测结果")
     args = ap.parse_args(argv)
@@ -94,7 +117,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.demo:
         if not args.brief:
             print(f"AI Wrapped {args.year} · 示例数据模式，不读取本机任何记录\n")
-        sessions = demo_sessions(args.year)
+        sessions = demo_sessions(args.year, lang=_system_lang() if args.lang == "auto" else args.lang)
         detected = sorted({s.harness for s in sessions})
     else:
         sessions, detected = _scan(args, adapters, labels)
@@ -104,6 +127,7 @@ def main(argv: list[str] | None = None) -> int:
     say = (lambda *a, **k: None) if args.brief else print
     if sc["cloud_trimmed_days"]:
         say(f"本机口径：从 {sc['local_start']} 起统计，{'、'.join(sc['cloud_harnesses'])} 云端同步的更早 {sc['cloud_trimmed_days']} 天历史未计入（加 --include-cloud 可计入）")
+    report["lang"] = _system_lang() if args.lang == "auto" else args.lang
     report["icons"] = {} if args.no_icons else icons_for([h["id"] for h in report["harnesses"]])
     out_dir = args.out_dir or (Path.home() / "AI-Wrapped" / ("demo" if args.demo else str(args.year)))
     t = report["totals"]
@@ -115,13 +139,14 @@ def main(argv: list[str] | None = None) -> int:
     pngs = []
     out = None
     if args.share:
-        private = render_html(report, out_dir / f"仅自己看-ai-wrapped-{args.year}.html")
-        public = render_html(strip_sensitive(report), out_dir / f"分享用-ai-wrapped-{args.year}.html")
+        nm = NAMES.get(report["lang"], NAMES["en"])
+        private = render_html(report, out_dir / f"{nm['private']}-ai-wrapped-{args.year}.html")
+        public = render_html(strip_sensitive(report), out_dir / f"{nm['share']}-ai-wrapped-{args.year}.html")
         say(f"仅自己看（含原始标题，可切换脱敏）：{private.resolve()}")
         say(f"分享用（严格脱敏，可直接发给别人）：{public.resolve()}")
         say("正在用本机浏览器离线渲染分享图……")
         from .export import find_browser
-        pngs = render_pngs(public, out_dir)
+        pngs = render_pngs(public, out_dir, report["lang"])
         if pngs:
             say(f"分享图 {len(pngs)} 张：{out_dir.resolve()}")
             for p in pngs:
@@ -136,18 +161,26 @@ def main(argv: list[str] | None = None) -> int:
         out = args.out or out_dir / f"ai-wrapped-{args.year}.html"
         render_html(report, out)
         say(f"已生成：{out.resolve()}")
+    if args.open:
+        import subprocess
+        target = str((out_dir if args.share else out.parent).resolve())
+        opener = "open" if sys.platform == "darwin" else ("explorer" if os.name == "nt" else "xdg-open")
+        try:
+            subprocess.Popen([opener, target], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        except OSError:
+            pass
     if args.brief:
         top_h = report["harnesses"][0]["name"] if report["harnesses"] else "—"
         top_m = report["models"][0]["name"] if report["models"] else "—"
         night = report.get("latest_night") or {}
         print(f"AI Wrapped {args.year}{'（示例数据）' if args.demo else ''}：读到 {len(report['detected'])} 个 AI 软件")
-        print(f"年度人格：{report['persona']['title']}；年度 AI：{top_h}；本命模型：{top_m}")
+        print(f"年度人格：{report['persona']['i18n'][report['lang']]['title']}；年度 AI：{top_h}；本命模型：{top_m}")
         print(f"会话 {t['sessions']} · 提问 {t['user_messages']} · token {t['tokens']:,} · 按 API 价估算 ${t['cost_usd']:,} · 活跃 {t['active_days']} 天 · 最晚 {night.get('time', '—')}")
         if args.share:
-            imgs = "总结卡.png、九宫格/01-09.png、长图.jpg" if pngs else "（未生成 PNG：没有可用的 Chrome/Edge/Chromium，可在 HTML 里点「导出分享图」）"
+            imgs = f"{nm['summary']}、{nm['grid']}/01-09.png、{nm['long']}" if pngs else "（未生成 PNG：没有可用的 Chrome/Edge/Chromium，可在 HTML 里点「导出分享图」）"
             print(f"输出目录：{out_dir.resolve()}")
             print(f"  分享图：{imgs}")
-            print(f"  分享用-ai-wrapped-{args.year}.html（严格脱敏，可外发）；仅自己看-ai-wrapped-{args.year}.html（勿外发）")
+            print(f"  {nm['share']}-ai-wrapped-{args.year}.html（严格脱敏，可外发）；{nm['private']}-ai-wrapped-{args.year}.html（勿外发）")
         else:
             print(f"输出：{out.resolve()}")
     return 0

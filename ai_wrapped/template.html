@@ -122,20 +122,21 @@ body{display:flex;justify-content:center;align-items:center;overflow:hidden}
   <div class="top"><span class="logo">AI WRAPPED</span><div class="progress" id="progress"></div></div>
   <div class="deck" id="deck"></div>
   <div class="dock">
+    <button class="btn" id="langBtn" type="button" aria-label="Language">中</button>
     <button class="btn" id="redactBtn" type="button"><span class="dot"></span><span id="redactLabel">已脱敏</span></button>
-    <button class="btn primary" id="exportBtn" type="button">导出分享图</button>
+    <button class="btn primary" id="exportBtn" type="button"></button>
   </div>
   <div class="sheet" id="sheet">
     <div class="panel">
-      <h3>导出分享图</h3>
-      <p>图片在你的浏览器里绘制，不会上传。手机上长按图片保存，电脑上右键图片另存为，或点「复制图片」。</p>
+      <h3 id="expTitle"></h3>
+      <p id="expTip"></p>
       <div class="row">
-        <button class="btn primary" type="button" data-export="summary">总结卡</button>
-        <button class="btn" type="button" data-export="current">当前这页</button>
-        <button class="btn" type="button" data-export="long">长图</button>
+        <button class="btn primary" type="button" data-export="summary" id="bSum"></button>
+        <button class="btn" type="button" data-export="current" id="bCur"></button>
+        <button class="btn" type="button" data-export="long" id="bLong"></button>
       </div>
       <div class="preview" id="preview"></div>
-      <div class="row"><button class="btn primary" type="button" id="saveImg" style="display:none">保存图片</button><button class="btn" type="button" id="copyImg" style="display:none">复制图片</button><a class="btn" id="dl" style="display:none;text-decoration:none" download>下载图片</a><button class="btn" type="button" id="closeSheet">关闭</button></div>
+      <div class="row"><button class="btn primary" type="button" id="saveImg" style="display:none"></button><button class="btn" type="button" id="copyImg" style="display:none"></button><a class="btn" id="dl" style="display:none;text-decoration:none" download></a><button class="btn" type="button" id="closeSheet"></button></div>
     </div>
   </div>
 </div>
@@ -243,178 +244,287 @@ function paintMotif(ctx, kind, seed, x, y, W, H, acc) {
   ctx.restore();
 }
 const WM = {cover: BRAND.label, first: "HELLO", volume: "CHATS", tokens: "TOKENS", harness: "TOP AI", model: "MODEL", cost: "$$$", task: "TASKS", hour: "TIME", night: "NIGHT", busy: "BUSY", month: "TREND", habit: "HABIT", doing: "DOING", keywords: "WORDS", persona: "YOU", summary: String(R.year)};
+const LANGS = ["zh", "ja", "en"];
+let LANG = (() => {
+  const q = (location.hash.match(/lang-(zh|ja|en)/) || [])[1];
+  if (q) return q;
+  try { const s = localStorage.getItem("aiar-lang"); if (LANGS.includes(s)) return s; } catch (e) {}
+  return LANGS.includes(R.lang) ? R.lang : "zh";
+})();
 let redact = true;
+const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const WD = {zh: ["周一", "周二", "周三", "周四", "周五", "周六", "周日"], ja: ["月曜日", "火曜日", "水曜日", "木曜日", "金曜日", "土曜日", "日曜日"], en: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]};
 const fmt = n => {
   n = Number(n) || 0;
-  if (n >= 1e8) return (n / 1e8).toFixed(n >= 1e10 ? 0 : 1) + " 亿";
+  if (LANG === "en") {
+    for (const [d, u] of [[1e9, "B"], [1e6, "M"], [1e3, "K"]]) if (n >= d) return (n / d).toFixed(n >= d * 100 ? 0 : 1) + u;
+    return Math.round(n).toLocaleString("en-US");
+  }
+  if (n >= 1e8) return (n / 1e8).toFixed(n >= 1e10 ? 0 : 1) + (LANG === "ja" ? " 億" : " 亿");
   if (n >= 1e4) return (n / 1e4).toFixed(n >= 1e6 ? 0 : 1) + " 万";
   return Math.round(n).toLocaleString("en-US");
 };
 const money = n => "$" + (n >= 100 ? Math.round(n).toLocaleString("en-US") : (Number(n) || 0).toFixed(2));
+const D = iso => { if (!iso) return ""; const [y, m, d] = iso.split("-").map(Number); return LANG === "en" ? MON[m - 1] + " " + d : m + "月" + d + "日"; };
+const MO = m => LANG === "en" ? MON[m - 1] : m + "月";
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
 const strong = s => esc(s).replace(/\[\[(.+?)\]\]/g, "<b>$1</b>");
 const plain = s => String(s == null ? "" : s).replace(/\[\[(.+?)\]\]/g, "$1");
-
+const CAT = {
+  zh: {code: "写代码", bugfix: "修 Bug", feature: "写新功能", refactor: "重构优化", review: "代码审查", test: "写测试", devops: "部署运维", data: "数据分析", docs: "写文档", learn: "答疑解惑", git: "Git 杂务", ui: "设计前端", writing: "写作文案", research: "调研搜索", config: "配环境", pm: "项目管理", agent: "调教 Agent", auto: "自动化任务", other: "其他"},
+  ja: {code: "コーディング", bugfix: "バグ修正", feature: "新機能", refactor: "リファクタ", review: "コードレビュー", test: "テスト", devops: "デプロイ・運用", data: "データ分析", docs: "ドキュメント", learn: "質問・学習", git: "Git 作業", ui: "UI・デザイン", writing: "文章作成", research: "リサーチ", config: "環境構築", pm: "プロジェクト管理", agent: "エージェント調整", auto: "自動タスク", other: "その他"},
+  en: {code: "Coding", bugfix: "Bug fixing", feature: "New features", refactor: "Refactoring", review: "Code review", test: "Testing", devops: "Ops & deploys", data: "Data analysis", docs: "Docs", learn: "Q&A", git: "Git chores", ui: "UI & design", writing: "Writing", research: "Research", config: "Setup & config", pm: "Project management", agent: "Agent tuning", auto: "Automations", other: "Misc"}
+};
+const TOOL = {
+  zh: {shell: "终端命令", edit: "改代码", write: "写文件", read: "读文件", search: "搜代码", web: "联网搜索", fetch: "抓网页", agent: "派子代理", plan: "列计划", mcp: "MCP 工具", other: "其他工具"},
+  ja: {shell: "ターミナル", edit: "コード編集", write: "ファイル作成", read: "ファイル読み込み", search: "コード検索", web: "Web 検索", fetch: "ページ取得", agent: "サブエージェント", plan: "計画", mcp: "MCP ツール", other: "その他"},
+  en: {shell: "Terminal", edit: "Code edits", write: "File writes", read: "File reads", search: "Code search", web: "Web search", fetch: "Web fetch", agent: "Subagents", plan: "Planning", mcp: "MCP tools", other: "Other tools"}
+};
+const UI = {
+  zh: {redOn: "已脱敏", redOff: "未脱敏", strict: "严格脱敏", exp: "导出分享图", expTitle: "导出分享图", expTip: "图片在你的浏览器里绘制，不会上传。手机上长按图片保存，电脑上右键图片另存为，或点「复制图片」。", sum: "总结卡", cur: "当前这页", long: "长图", save: "保存图片", saved: "已保存", copy: "复制图片", copied: "已复制", copyFail: "复制被拦截，请长按或右键保存", dl: "下载图片", close: "关闭", foot: "本地生成 · 不上传任何数据", lang: "中"},
+  ja: {redOn: "マスク中", redOff: "マスク解除", strict: "厳格マスク", exp: "シェア画像", expTitle: "シェア画像を書き出す", expTip: "画像はこのブラウザ内で描画され、アップロードされません。スマホは長押し、PC は右クリックで保存、または「コピー」。", sum: "サマリー", cur: "このページ", long: "縦長画像", save: "保存", saved: "保存しました", copy: "コピー", copied: "コピーしました", copyFail: "コピーできませんでした。長押しか右クリックで保存してください", dl: "ダウンロード", close: "閉じる", foot: "ローカル生成 · データ送信なし", lang: "日"},
+  en: {redOn: "Redacted", redOff: "Unredacted", strict: "Strict", exp: "Share image", expTitle: "Export share image", expTip: "Images are drawn in your browser and never uploaded. Long-press on mobile or right-click on desktop to save, or tap Copy.", sum: "Summary", cur: "This card", long: "Long image", save: "Save image", saved: "Saved", copy: "Copy image", copied: "Copied", copyFail: "Copy blocked. Long-press or right-click to save", dl: "Download", close: "Close", foot: "Made locally · nothing uploaded", lang: "EN"}
+};
+const T = () => UI[LANG];
+const P_ = () => (R.persona.i18n && R.persona.i18n[LANG]) || R.persona;
 function nightWhat() {
   const n = R.latest_night;
   if (!redact && n.title) return n.title;
-  return n.safe || "一个不便透露的话题";
+  return n.safe || ({zh: "一个不便透露的话题", ja: "ちょっと言えない話題", en: "something best left unsaid"})[LANG];
 }
+const CARD = {
+  zh: {
+    cover: (Y, top, n) => ["AI 年度报告 · " + Y, "这一年，[[你和 AI]] 的故事", top ? "你的年度 AI：[[" + top + "]]" : "", "读取了本机 " + n + " 个 AI 软件的记录 · 全程离线，数据不出电脑", "上滑开启 ↑"],
+    empty: Y => ["空空如也", Y + " 年没有找到任何 AI 对话记录", "换个年份试试：--year " + (Y - 1)],
+    first: (h, local) => ["故事的开始", "你在 [[" + h + "]] 里，" + (local ? "开始了在这台电脑上的第一次对话" : "开始了今年第一次对话")],
+    firstStats: ["天", "和 AI 说话的日子", "最长连续打卡", "一起度过的时间"],
+    scope: (d, hs, n) => "按本机口径统计：从 " + d + " 起。" + hs + " 从云端同步回来的更早 " + n + " 天历史（可能来自手机等其他设备）未计入。",
+    volume: ["这一年", "你和 AI 一共开了", "个会话", "你发出的提问", "AI 的回复轮次", "AI 动手调用工具"],
+    perDay: (n, sub) => "平均每个活跃日，你要找 AI [[" + n + "]] 次" + (sub ? "，还派出过 [[" + sub + "]] 个子代理替你跑腿" : "") + "。",
+    tokens: ["Token 总量", "这一年，你和 AI 之间流过了", "新写入的上下文", "AI 生成", "缓存复读"],
+    harness: n => ["年度最常用 AI 软件", "你的主场是 [[" + n + "]]", "条", "条数 = 你的提问 + AI 回复轮次"],
+    model: (n, c, s) => ["年度本命模型", "[[" + n + "]]", "陪你聊了 [[" + c + "]] 轮，出现在 [[" + s + "]] 个会话里", "轮"],
+    cost: ["如果按 API 价格算", "这一年你烧掉了大约"],
+    costNote: (n) => "估算：token 用量 × 公开 API 列表价（含缓存读写价）。订阅制用户的实际支出通常远低于此。" + (n ? "有 " + n + " 个模型无公开价，按 0 计。" : ""),
+    task: (c, s) => ["你让 AI 干得最多的活", "AI 为它回复了 [[" + c + "]] 轮，跨了 [[" + s + "]] 个会话", "轮", "按会话标题和 AI 调用的工具类型（改文件、跑命令、联网搜索）在本地归类，按 AI 回复轮次排名；不读对话正文，不调用任何模型"],
+    doing: ["你今年反复在做的事", "说到底，你和 AI 一起忙的是这些"],
+    doingQ: (x, n) => "「" + x + "」你做了 " + n + " 次。重复的事交给 AI，这就是它存在的意义。",
+    doingQ2: "每一个会话标题，都是你这一年的一个小切片。",
+    doingNote: "已脱敏：项目名、人名、编号、链接等已替换为 ××，涉及隐私话题的标题不显示。",
+    hour: w => ["一天里你最活跃的时刻", "点", "一周里你最离不开 AI 的是 [[" + w + "]]"],
+    night: (h, what) => ["最晚的一次", "凌晨", "你还在 [[" + h + "]] 里，和 AI 忙着「" + what + "」", "已脱敏：敏感部分已隐藏。关掉右下角脱敏开关可看原标题。"],
+    noNight: ["最晚的一次", "今年你一次都没在凌晨找过 AI"],
+    busy: (u, h) => ["最忙的一天", "那一天你向 AI 提了 [[" + u + "]] 个问题，主要在 [[" + h + "]]", "条", "提问", "个", "会话"],
+    month: (m, u, tk) => ["月度趋势", "你的 AI 巅峰在 [[" + m + "]]", "那个月你向 AI 提了 [[" + u + "]] 个问题，烧掉 [[" + tk + "]] token"],
+    habit: ["你和 AI 的相处方式", "小时", "最长的一次对话", "个", "熬过零点的夜晚", "AI 最常用的工具", "次", "派出的子代理", "周末开的会话", "AI 帮你写的代码行", "工具调用次数"],
+    kw: w => ["年度关键词", w ? "你的会话标题里，出现最多的是 [[" + w + "]]" : "你的会话标题太飘逸，没有固定关键词"],
+    kwNote: (h, p, strict) => "已脱敏：" + (h ? "隐藏了 " + h + " 个可能是项目、公司或人名的词，" : "") + "共涉及 " + p + " 个项目" + (strict ? "（严格模式，原始标签未写入页面）" : ""),
+    kwProj: (p, names) => "这一年你在 [[" + p + "]] 个项目里用过 AI" + (names ? "，主战场：" + names : ""),
+    persona: "你的年度 AI 人格",
+    summary: Y => [Y + " · 我的 AI 年度报告", "个会话", "按 API 价估算", "天", "和 AI 在一起", "本命模型", "主场软件"],
+    sumLine: (n, m, h) => "最晚 " + n + " · 巅峰 [[" + m + "]] · 最活跃 [[" + h + " 点]]",
+    sumNote: "AI 年度报告 · 本地生成，不上传任何数据"
+  },
+  ja: {
+    cover: (Y, top, n) => ["AI 年間レポート · " + Y, "この一年、[[あなたと AI]] の物語", top ? "今年の AI：[[" + top + "]]" : "", "この PC の AI ツール " + n + " 個の記録を読み込み · 完全オフライン、データは外に出ません", "上にスワイプ ↑"],
+    empty: Y => ["からっぽ", Y + " 年の AI 会話記録は見つかりませんでした", "別の年で試す：--year " + (Y - 1)],
+    first: (h, local) => ["物語のはじまり", "[[" + h + "]] で、" + (local ? "この PC での最初の会話が始まった" : "今年最初の会話が始まった")],
+    firstStats: ["日", "AI と話した日数", "最長連続記録", "一緒に過ごした時間"],
+    scope: (d, hs, n) => "この PC 基準：" + d + " から集計。" + hs + " がクラウドから同期したそれ以前の " + n + " 日分（スマホなど他の端末の可能性あり）は含めていません。",
+    volume: ["この一年", "あなたと AI が開いた会話は", "件", "あなたの質問", "AI の応答", "AI のツール実行"],
+    perDay: (n, sub) => "アクティブな日は平均 [[" + n + "]] 回 AI を呼んだ" + (sub ? "。さらに [[" + sub + "]] 体のサブエージェントを走らせた" : "") + "。",
+    tokens: ["トークン総量", "この一年、あなたと AI の間を流れたのは", "新規コンテキスト", "AI の生成", "キャッシュ読み込み"],
+    harness: n => ["一番使った AI ツール", "ホームグラウンドは [[" + n + "]]", "件", "件数 = あなたの質問 + AI の応答"],
+    model: (n, c, s) => ["今年の推しモデル", "[[" + n + "]]", "[[" + c + "]] 回応答し、[[" + s + "]] 件の会話に登場", "回"],
+    cost: ["API 価格に換算すると", "この一年で燃やした金額は約"],
+    costNote: (n) => "概算：トークン量 × 公開 API 定価（キャッシュ料金込み）。サブスク利用なら実際の支出はずっと少ないはず。" + (n ? "公開価格のない " + n + " モデルは 0 として計算。" : ""),
+    task: (c, s) => ["AI に一番任せた仕事", "AI が [[" + c + "]] 回応答、[[" + s + "]] 件の会話にまたがる", "回", "会話タイトルと AI が使ったツールの種類（ファイル編集・コマンド・Web 検索）でローカル分類し、応答回数で順位付け。本文は読まず、モデルも呼びません"],
+    doing: ["今年くり返しやったこと", "結局、あなたと AI が忙しかったのはこれ"],
+    doingQ: (x, n) => "「" + x + "」を " + n + " 回。くり返しは AI に任せる、それが AI の存在意義。",
+    doingQ2: "会話のタイトル一つひとつが、あなたの一年の断片。",
+    doingNote: "マスク中：プロジェクト名・人名・番号・リンクなどは ×× に置換、プライベートな話題のタイトルは非表示。",
+    hour: w => ["一日で一番アクティブな時間", "時", "一週間で一番 AI に頼るのは [[" + w + "]]"],
+    night: (h, what) => ["一番遅かった夜", "深夜", "まだ [[" + h + "]] で AI と「" + what + "」", "マスク中：機密部分は隠しています。右下のスイッチをオフにすると元のタイトルを表示。"],
+    noNight: ["一番遅かった夜", "今年は一度も深夜に AI を呼ばなかった"],
+    busy: (u, h) => ["一番忙しかった日", "その日は AI に [[" + u + "]] 回質問、主に [[" + h + "]] で", "件", "質問", "件", "会話"],
+    month: (m, u, tk) => ["月別の推移", "AI のピークは [[" + m + "]]", "その月は [[" + u + "]] 回質問し、[[" + tk + "]] トークンを消費"],
+    habit: ["あなたと AI の付き合い方", "時間", "一番長かった会話", "回", "午前零時を越えた夜", "AI が一番使ったツール", "回", "サブエージェント", "週末に開いた会話", "AI が書いたコード行数", "ツール実行回数"],
+    kw: w => ["今年のキーワード", w ? "会話タイトルで一番多かったのは [[" + w + "]]" : "タイトルが自由すぎて、決まったキーワードなし"],
+    kwNote: (h, p, strict) => "マスク中：" + (h ? "プロジェクト・会社・人名らしき語 " + h + " 個を非表示、" : "") + "関わったプロジェクトは " + p + " 個" + (strict ? "（厳格モード、元のラベルはページに含まれません）" : ""),
+    kwProj: (p, names) => "この一年、[[" + p + "]] 個のプロジェクトで AI を使った" + (names ? "。主戦場：" + names : ""),
+    persona: "あなたの AI パーソナリティ",
+    summary: Y => [Y + " · わたしの AI 年間レポート", "会話", "API 価格換算", "日", "AI と過ごした日", "推しモデル", "ホームツール"],
+    sumLine: (n, m, h) => "最遅 " + n + " · ピーク [[" + m + "]] · 最活発 [[" + h + " 時]]",
+    sumNote: "AI 年間レポート · ローカル生成、データ送信なし"
+  },
+  en: {
+    cover: (Y, top, n) => ["AI Wrapped · " + Y, "Your year with [[AI]]", top ? "Your AI of the year: [[" + top + "]]" : "", "Read local records from " + n + " AI tools · fully offline, nothing leaves your computer", "Swipe up ↑"],
+    empty: Y => ["Nothing here", "No AI conversations found for " + Y, "Try another year: --year " + (Y - 1)],
+    first: (h, local) => ["Where it started", "Your first conversation " + (local ? "on this computer" : "this year") + " was in [[" + h + "]]"],
+    firstStats: [" days", "Days talking to AI", "Longest streak", "Time together"],
+    scope: (d, hs, n) => "Counted on this computer since " + d + ". " + n + " earlier days that " + hs + " synced from the cloud (possibly from other devices) are left out.",
+    volume: ["This year", "You and AI opened", "sessions", "Your prompts", "AI replies", "AI tool calls"],
+    perDay: (n, sub) => "On an active day you called on AI [[" + n + "]] times" + (sub ? ", and sent out [[" + sub + "]] subagents to run errands" : "") + ".",
+    tokens: ["Total tokens", "This year, between you and AI, flowed", "New context", "AI output", "Cache reads"],
+    harness: n => ["Most-used AI tool", "Home base: [[" + n + "]]", "msgs", "Messages = your prompts + AI replies"],
+    model: (n, c, s) => ["Model of the year", "[[" + n + "]]", "[[" + c + "]] replies across [[" + s + "]] sessions", "replies"],
+    cost: ["At API list prices", "This year you burned roughly"],
+    costNote: (n) => "Estimate: token usage × public API list prices (cache pricing included). Subscribers usually pay far less." + (n ? " " + n + " models without public prices count as 0." : ""),
+    task: (c, s) => ["What AI did most for you", "[[" + c + "]] AI replies across [[" + s + "]] sessions", "replies", "Classified locally from session titles and the kinds of tools AI ran (edits, commands, web search), ranked by AI replies. No message text read, no model called."],
+    doing: ["What you kept doing", "In the end, this is what kept you and AI busy"],
+    doingQ: (x, n) => "\"" + x + "\": " + n + " times. Repetitive work goes to AI; that's what it's for.",
+    doingQ2: "Every session title is a small slice of your year.",
+    doingNote: "Redacted: project names, people, IDs and links are replaced with ××; private topics are hidden.",
+    hour: w => ["Your most active hour", "", "The day you lean on AI most: [[" + w + "]]"],
+    night: (h, what) => ["Latest night", "a.m.", "Still in [[" + h + "]], working with AI on \"" + what + "\"", "Redacted: sensitive parts hidden. Turn off the switch to see the original title."],
+    noNight: ["Latest night", "You never called on AI after midnight this year"],
+    busy: (u, h) => ["Busiest day", "You asked AI [[" + u + "]] questions that day, mostly in [[" + h + "]]", "", "prompts", "", "sessions"],
+    month: (m, u, tk) => ["By month", "Your AI peak: [[" + m + "]]", "That month: [[" + u + "]] prompts and [[" + tk + "]] tokens"],
+    habit: ["How you work with AI", " h", "Longest session", "", "Nights past midnight", "AI's favorite tool", "", "Subagents sent", "Weekend sessions", "Lines AI wrote", "Tool calls"],
+    kw: w => ["Keywords of the year", w ? "The word that shows up most in your session titles: [[" + w + "]]" : "Your titles are too free-spirited for a keyword"],
+    kwNote: (h, p, strict) => "Redacted: " + (h ? h + " words that may name projects, companies or people are hidden; " : "") + p + " projects in total" + (strict ? " (strict mode: original labels are not in this file)" : ""),
+    kwProj: (p, names) => "You used AI in [[" + p + "]] projects" + (names ? ". Main fronts: " + names : ""),
+    persona: "Your AI persona",
+    summary: Y => ["My AI year · " + Y, "sessions", "at API prices", " days", "with AI", "Model of the year", "Home base"],
+    sumLine: (n, m, h) => "Latest " + n + " · Peak [[" + m + "]] · Busiest hour [[" + h + ":00]]",
+    sumNote: "AI Wrapped · made locally, nothing uploaded"
+  }
+};
 function buildCards() {
-  const t = R.totals, P = R.persona, C = P.copy || {}, Y = R.year;
+  const t = R.totals, P = P_(), C = P.copy || {}, Y = R.year, K = CARD[LANG], cat = k => CAT[LANG][k] || CAT[LANG].other;
   const cards = [];
-  const add = (id, blocks) => cards.push({id, blocks});
-  add("cover", [
-    {t: "vinyl"},
-    {t: "kicker", v: "AI 年度报告 · " + Y},
-    {t: "title", v: "这一年，[[你和 AI]] 的故事"},
-    TOP ? {t: "text", v: "你的年度 AI：[[" + TOP.name + "]]"} : null,
-    {t: "text", v: "读取了本机 " + (R.detected.length) + " 个 AI 软件的记录 · 全程离线，数据不出电脑"},
-    {t: "hint", v: "上滑开启 ↑"}
-  ].filter(Boolean));
+  const add = (id, blocks) => cards.push({id, blocks: blocks.filter(Boolean)});
+  const cv = K.cover(Y, TOP && TOP.name, R.detected.length);
+  add("cover", [{t: "vinyl"}, {t: "kicker", v: cv[0]}, {t: "title", v: cv[1]}, cv[2] ? {t: "text", v: cv[2]} : null, {t: "text", v: cv[3]}, {t: "hint", v: cv[4]}]);
   if (!t.sessions) {
-    add("empty", [{t: "kicker", v: "空空如也"}, {t: "title", v: Y + " 年没有找到任何 AI 对话记录"}, {t: "text", v: "换个年份试试：python3 -m ai_wrapped --year " + (Y - 1)}]);
+    const e = K.empty(Y);
+    add("empty", [{t: "kicker", v: e[0]}, {t: "title", v: e[1]}, {t: "text", v: e[2]}]);
     return cards;
   }
-  if (R.first) add("first", [
-    {t: "kicker", v: "故事的开始"},
-    {t: "text", v: R.first.date + " " + R.first.time},
-    {t: "title", v: "你在 [[" + R.first.harness + "]] 里，" + (R.scope && !R.scope.include_cloud && R.scope.cloud_trimmed_days ? "开始了在这台电脑上的第一次对话" : "开始了今年第一次对话")},
-    {t: "stats", items: [[t.active_days + " 天", "和 AI 说话的日子"], [t.streak + " 天", "最长连续打卡"], [fmt(t.active_hours) + " h", "一起度过的时间"]]},
-    {t: "quote", v: C.days},
-    (R.scope && !R.scope.include_cloud && R.scope.cloud_trimmed_days) ? {t: "note", v: "按本机口径统计：从 " + R.scope.local_start + " 起。" + R.scope.cloud_harnesses.join("、") + " 从云端同步回来的更早 " + R.scope.cloud_trimmed_days + " 天历史（可能来自手机等其他设备）未计入。"} : null
-  ].filter(Boolean));
+  const local = R.scope && !R.scope.include_cloud && R.scope.cloud_trimmed_days;
+  if (R.first) {
+    const f = K.first(R.first.harness, local), fs = K.firstStats;
+    add("first", [
+      {t: "kicker", v: f[0]},
+      {t: "text", v: D(R.first.date) + " " + R.first.time},
+      {t: "title", v: f[1]},
+      {t: "stats", items: [[t.active_days + fs[0], fs[1]], [t.streak + fs[0], fs[2]], [fmt(t.active_hours) + " h", fs[3]]]},
+      {t: "quote", v: C.days},
+      local ? {t: "note", v: K.scope(D(R.scope.local_start), R.scope.cloud_harnesses.join(LANG === "en" ? ", " : "、"), R.scope.cloud_trimmed_days)} : null
+    ]);
+  }
+  const v = K.volume;
   add("volume", [
-    {t: "kicker", v: "这一年"},
-    {t: "text", v: "你和 AI 一共开了"},
-    {t: "big", v: fmt(t.sessions), u: "个会话"},
-    {t: "stats", items: [[fmt(t.user_messages), "你发出的提问"], [fmt(t.model_calls), "AI 的回复轮次"], [fmt(t.tool_calls), "AI 动手调用工具"]]},
-    {t: "text", v: "平均每个活跃日，你要找 AI [[" + Math.max(1, Math.round(t.user_messages / Math.max(t.active_days, 1))) + "]] 次" + (t.subagents ? "，还派出过 [[" + fmt(t.subagents) + "]] 个子代理替你跑腿" : "") + "。"}
+    {t: "kicker", v: v[0]}, {t: "text", v: v[1]}, {t: "big", v: fmt(t.sessions), u: v[2]},
+    {t: "stats", items: [[fmt(t.user_messages), v[3]], [fmt(t.model_calls), v[4]], [fmt(t.tool_calls), v[5]]]},
+    {t: "text", v: K.perDay(Math.max(1, Math.round(t.user_messages / Math.max(t.active_days, 1))), t.subagents ? fmt(t.subagents) : 0)}
   ]);
+  const tk = K.tokens;
   add("tokens", [
-    {t: "kicker", v: "Token 总量"},
-    {t: "text", v: "这一年，你和 AI 之间流过了"},
-    {t: "big", v: fmt(t.tokens), u: "token"},
-    {t: "stats", items: [[fmt(t.input_tokens + t.cache_write_tokens), "新写入的上下文"], [fmt(t.output_tokens), "AI 生成"], [fmt(t.cache_read_tokens), "缓存复读"]]},
+    {t: "kicker", v: tk[0]}, {t: "text", v: tk[1]}, {t: "big", v: fmt(t.tokens), u: "token"},
+    {t: "stats", items: [[fmt(t.input_tokens + t.cache_write_tokens), tk[2]], [fmt(t.output_tokens), tk[3]], [fmt(t.cache_read_tokens), tk[4]]]},
     {t: "quote", v: C.tokens}
   ]);
-  if (R.harnesses.length) add("harness", [
-    {t: "appicon", id: R.harnesses[0].id},
-    {t: "kicker", v: "年度最常用 AI 软件"},
-    {t: "title", v: "你的主场是 [[" + R.harnesses[0].name + "]]"},
-    {t: "bars", items: R.harnesses.slice(0, 6).map(h => [h.name, h.messages, fmt(h.messages) + " 条", h.id])},
-    {t: "quote", v: C.harness},
-    {t: "note", v: "条数 = 你的提问 + AI 回复轮次"}
-  ]);
-  if (R.models.length) add("model", [
-    {t: "kicker", v: "年度本命模型"},
-    {t: "title", v: "[[" + R.models[0].name + "]]"},
-    {t: "text", v: "陪你聊了 [[" + fmt(R.models[0].calls) + "]] 轮，出现在 [[" + fmt(R.models[0].sessions) + "]] 个会话里"},
-    {t: "bars", items: R.models.slice(0, 6).map(m => [m.name, m.calls, fmt(m.calls) + " 轮"])},
-    {t: "quote", v: C.model}
-  ]);
+  if (R.harnesses.length) {
+    const h = K.harness(R.harnesses[0].name);
+    add("harness", [
+      {t: "appicon", id: R.harnesses[0].id}, {t: "kicker", v: h[0]}, {t: "title", v: h[1]},
+      {t: "bars", items: R.harnesses.slice(0, 6).map(x => [x.name, x.messages, fmt(x.messages) + (h[2] ? " " + h[2] : ""), x.id])},
+      {t: "quote", v: C.harness}, {t: "note", v: h[3]}
+    ]);
+  }
+  if (R.models.length) {
+    const m = K.model(R.models[0].name, fmt(R.models[0].calls), fmt(R.models[0].sessions));
+    add("model", [
+      {t: "kicker", v: m[0]}, {t: "title", v: m[1]}, {t: "text", v: m[2]},
+      {t: "bars", items: R.models.slice(0, 6).map(x => [x.name, x.calls, fmt(x.calls) + " " + m[3]])},
+      {t: "quote", v: C.model}
+    ]);
+  }
+  const usdLocal = LANG === "zh" ? "≈ ¥" + fmt(t.cost_cny) : LANG === "ja" ? "≈ ¥" + fmt(Math.round(t.cost_usd * 155)) : "";
   add("cost", [
-    {t: "kicker", v: "如果按 API 价格算"},
-    {t: "text", v: "这一年你烧掉了大约"},
-    {t: "big", v: money(t.cost_usd), u: "≈ ¥" + fmt(t.cost_cny)},
-    R.models_by_cost.length ? {t: "bars", items: R.models_by_cost.slice(0, 5).map(m => [m.name, m.cost, money(m.cost)])} : null,
-    {t: "quote", v: C.cost},
-    {t: "note", v: "估算：token 用量 × 公开 API 列表价（含缓存读写价），汇率按 " + R.usd_cny + "。订阅制用户的实际支出通常远低于此。" + (R.unknown_price_models ? "有 " + R.unknown_price_models + " 个模型无公开价，按 0 计。" : "")}
-  ].filter(Boolean));
+    {t: "kicker", v: K.cost[0]}, {t: "text", v: K.cost[1]}, {t: "big", v: money(t.cost_usd), u: usdLocal},
+    R.models_by_cost.length ? {t: "bars", items: R.models_by_cost.slice(0, 5).map(x => [x.name, x.cost, money(x.cost)])} : null,
+    {t: "quote", v: C.cost}, {t: "note", v: K.costNote(R.unknown_price_models)}
+  ]);
   const realTask = R.tasks.find(k => k.key !== "auto" && k.key !== "other") || R.tasks[0];
-  if (R.tasks.length) add("task", [
-    {t: "kicker", v: "你让 AI 干得最多的活"},
-    {t: "title", v: "[[" + realTask.name + "]]"},
-    {t: "text", v: "AI 为它回复了 [[" + fmt(realTask.calls || 0) + "]] 轮，跨了 [[" + realTask.sessions + "]] 个会话"},
-    {t: "bars", items: R.tasks.slice(0, 6).map(k => [k.name, k.calls || k.sessions, fmt(k.calls || 0) + " 轮"])},
-    {t: "quote", v: C.task},
-    {t: "note", v: "按会话标题和 AI 调用的工具类型（改文件、跑命令、联网搜索）在本地归类，按 AI 回复轮次排名；不读对话正文，不调用任何模型"}
-  ]);
-  const ex = (R.task_examples || []).map(x => [(!redact && x.raw) ? x.raw : x.safe, x.count > 1 ? "×" + x.count : x.cat]);
+  if (R.tasks.length) {
+    const k = K.task(fmt(realTask.calls || 0), realTask.sessions);
+    add("task", [
+      {t: "kicker", v: k[0]}, {t: "title", v: "[[" + cat(realTask.key) + "]]"}, {t: "text", v: k[1]},
+      {t: "bars", items: R.tasks.slice(0, 6).map(x => [cat(x.key), x.calls || x.sessions, fmt(x.calls || 0) + " " + k[2]])},
+      {t: "quote", v: C.task}, {t: "note", v: k[3]}
+    ]);
+  }
+  const ex = (R.task_examples || []).map(x => [(!redact && x.raw) ? x.raw : x.safe, x.count > 1 ? "×" + x.count : cat(x.cat)]);
   if (ex.length) add("doing", [
-    {t: "kicker", v: "你今年反复在做的事"},
-    {t: "title", v: "说到底，你和 AI 一起忙的是这些"},
-    {t: "items", items: ex},
-    {t: "quote", v: ex[0][1].startsWith("×") ? "「" + ex[0][0] + "」你做了 " + ex[0][1].slice(1) + " 次。重复的事交给 AI，这就是它存在的意义。" : "每一个会话标题，都是你这一年的一个小切片。"},
-    redact ? {t: "note", v: "已脱敏：项目名、人名、编号、链接等已替换为 ××，涉及隐私话题的标题不显示。"} : null
-  ].filter(Boolean));
+    {t: "kicker", v: K.doing[0]}, {t: "title", v: K.doing[1]}, {t: "items", items: ex},
+    {t: "quote", v: ex[0][1].startsWith("×") ? K.doingQ(ex[0][0], ex[0][1].slice(1)) : K.doingQ2},
+    redact ? {t: "note", v: K.doingNote} : null
+  ]);
+  const hr = K.hour(WD[LANG][R.peak_weekday] || "");
   add("hour", [
-    {t: "kicker", v: "一天里你最活跃的时刻"},
-    {t: "big", v: String(R.peak_hour).padStart(2, "0") + ":00", u: "点"},
-    {t: "cols", items: R.hours.map((v, i) => [i % 6 === 0 ? String(i) : "", v]), hi: R.peak_hour},
-    {t: "quote", v: C.hour},
-    {t: "text", v: "一周里你最离不开 AI 的是 [[" + R.peak_weekday + "]]"}
+    {t: "kicker", v: hr[0]}, {t: "big", v: String(R.peak_hour).padStart(2, "0") + ":00", u: hr[1]},
+    {t: "cols", items: R.hours.map((x, i) => [i % 6 === 0 ? String(i) : "", x]), hi: R.peak_hour},
+    {t: "quote", v: C.hour}, {t: "text", v: hr[2]}
   ]);
-  if (R.latest_night) add("night", [
-    {t: "kicker", v: "最晚的一次"},
-    {t: "text", v: R.latest_night.date},
-    {t: "big", v: R.latest_night.time, u: "凌晨"},
-    {t: "title", v: "你还在 [[" + R.latest_night.harness + "]] 里，和 AI 忙着「" + nightWhat() + "」"},
-    (redact && R.latest_night.title && R.latest_night.title !== R.latest_night.safe) ? {t: "note", v: "已脱敏：敏感部分已隐藏。关掉右下角脱敏开关可看原标题。"} : null,
-    {t: "quote", v: C.night}
-  ].filter(Boolean));
-  else add("night", [{t: "kicker", v: "最晚的一次"}, {t: "title", v: "今年你一次都没在凌晨找过 AI"}, {t: "quote", v: C.night}]);
-  if (R.busiest_day) add("busy", [
-    {t: "kicker", v: "最忙的一天"},
-    {t: "big", v: R.busiest_day.date, u: R.busiest_day.weekday},
-    {t: "text", v: "那一天你向 AI 提了 [[" + R.busiest_day.user + "]] 个问题，主要在 [[" + R.busiest_day.harness + "]]"},
-    {t: "stats", items: [[R.busiest_day.user + " 条", "提问"], [fmt(R.busiest_day.tokens), "token"], [R.busiest_day.sessions + " 个", "会话"]]},
-    {t: "quote", v: C.busy}
-  ]);
+  if (R.latest_night) {
+    const n = K.night(R.latest_night.harness, nightWhat());
+    add("night", [
+      {t: "kicker", v: n[0]}, {t: "text", v: D(R.latest_night.date)}, {t: "big", v: R.latest_night.time, u: n[1]}, {t: "title", v: n[2]},
+      (redact && R.latest_night.title && R.latest_night.title !== R.latest_night.safe) ? {t: "note", v: n[3]} : null,
+      {t: "quote", v: C.night}
+    ]);
+  } else add("night", [{t: "kicker", v: K.noNight[0]}, {t: "title", v: K.noNight[1]}, {t: "quote", v: C.night}]);
+  if (R.busiest_day) {
+    const b = R.busiest_day, k = K.busy(b.user, b.harness);
+    add("busy", [
+      {t: "kicker", v: k[0]}, {t: "big", v: D(b.date), u: WD[LANG][b.weekday] || ""}, {t: "text", v: k[1]},
+      {t: "stats", items: [[b.user + (k[2] ? " " + k[2] : ""), k[3]], [fmt(b.tokens), "token"], [b.sessions + (k[4] ? " " + k[4] : ""), k[5]]]},
+      {t: "quote", v: C.busy}
+    ]);
+  }
+  const pm = R.months[R.peak_month - 1], mo = K.month(MO(R.peak_month), fmt(pm.user), fmt(pm.tokens));
   add("month", [
-    {t: "kicker", v: "月度趋势"},
-    {t: "title", v: "你的 AI 巅峰在 [[" + R.peak_month + " 月]]"},
-    {t: "cols", items: R.months.map(m => [String(m.m), m.user]), hi: R.peak_month - 1},
-    {t: "text", v: "那个月你向 AI 提了 [[" + fmt(R.months[R.peak_month - 1].user) + "]] 个问题，烧掉 [[" + fmt(R.months[R.peak_month - 1].tokens) + "]] token"},
-    {t: "quote", v: C.month}
+    {t: "kicker", v: mo[0]}, {t: "title", v: mo[1]},
+    {t: "cols", items: R.months.map(m => [LANG === "en" ? MON[m.m - 1][0] : String(m.m), m.user]), hi: R.peak_month - 1},
+    {t: "text", v: mo[2]}, {t: "quote", v: C.month}
   ]);
-  const topTool = R.tools.find(x => x.name !== "其他工具") || R.tools[0];
-  const ls = R.longest_session;
+  const topTool = R.tools.find(x => x.name !== "other") || R.tools[0], ls = R.longest_session, hb = K.habit;
   add("habit", [
-    {t: "kicker", v: "你和 AI 的相处方式"},
+    {t: "kicker", v: hb[0]},
     {t: "stats", cols: 2, items: [
-      [ls ? ls.hours + " 小时" : "—", ls ? "最长的一次对话 · " + ls.date : "最长的一次对话"],
-      [t.night_days + " 个", "熬过零点的夜晚"],
-      [topTool ? topTool.name : "—", topTool ? "AI 最常用的工具 · " + fmt(topTool.count) + " 次" : "AI 最常用的工具"],
-      [fmt(t.subagents) + " 个", "派出的子代理"],
-      [fmt(t.weekend_sessions) + " 个", "周末开的会话"],
-      [t.lines_added ? "+" + fmt(t.lines_added) : fmt(t.tool_calls), t.lines_added ? "AI 帮你写的代码行" : "工具调用次数"]
+      [ls ? ls.hours + hb[1] : "—", ls ? hb[2] + " · " + D(ls.date) : hb[2]],
+      [t.night_days + (hb[3] ? " " + hb[3] : ""), hb[4]],
+      [topTool ? (TOOL[LANG][topTool.name] || topTool.name) : "—", topTool ? hb[5] + " · " + fmt(topTool.count) + (hb[6] ? " " + hb[6] : "") : hb[5]],
+      [fmt(t.subagents), hb[7]],
+      [fmt(t.weekend_sessions), hb[8]],
+      [t.lines_added ? "+" + fmt(t.lines_added) : fmt(t.tool_calls), t.lines_added ? hb[9] : hb[10]]
     ]},
     {t: "quote", v: C.habit}
   ]);
-  const kws = (R.keywords || []).filter(k => !redact || k.generic).slice(0, 18);
-  const hiddenN = (R.keywords || []).filter(k => !k.generic).length;
+  const kws = (R.keywords || []).filter(k => !redact || k.generic).slice(0, 18), hiddenN = (R.keywords || []).filter(k => !k.generic).length, kw = K.kw(kws.length ? kws[0].word : "");
   add("keywords", [
-    {t: "kicker", v: "年度关键词"},
-    {t: "title", v: kws.length ? "你的会话标题里，出现最多的是 [[" + kws[0].word + "]]" : "你的会话标题太飘逸，没有固定关键词"},
+    {t: "kicker", v: kw[0]}, {t: "title", v: kw[1]},
     {t: "tags", items: kws.map((k, i) => [k.word, i === 0 ? 1 : i < 4 ? 2 : 3])},
-    redact ? {t: "note", v: "已脱敏：" + (hiddenN ? "隐藏了 " + hiddenN + " 个可能是项目、公司或人名的词，" : "") + "共涉及 " + t.projects + " 个项目" + (R.strict ? "（严格模式，原始标签未写入页面）" : "")} :
-      {t: "text", v: "这一年你在 [[" + t.projects + "]] 个项目里用过 AI" + (R.projects.length ? "，主战场：" + R.projects.slice(0, 3).map(p => "[[" + p.name + "]]").join("、") : "")}
+    redact ? {t: "note", v: K.kwNote(hiddenN, t.projects, R.strict)} : {t: "text", v: K.kwProj(t.projects, (R.projects || []).slice(0, 3).map(p => "[[" + p.name + "]]").join(LANG === "en" ? ", " : "、"))}
   ]);
   add("persona", [
-    {t: "kicker", v: "你的年度 AI 人格"},
-    {t: "persona", v: P.title},
-    {t: "quote", v: P.desc},
+    {t: "kicker", v: K.persona}, {t: "persona", v: P.title}, {t: "quote", v: P.desc},
     P.tags.length ? {t: "tags", items: P.tags.map(x => [x, 3])} : null
-  ].filter(Boolean));
-  const sk = kws.slice(0, 4).map(k => [k.word, 3]);
+  ]);
+  const sk = kws.slice(0, 4).map(k => [k.word, 3]), sm = K.summary(Y);
   add("summary", [
     TOP ? {t: "appicon", id: TOP.id, small: true} : null,
-    {t: "kicker", v: Y + " · 我的 AI 年度报告"},
-    {t: "persona", v: P.title, small: true},
-    {t: "quote", v: P.desc},
+    {t: "kicker", v: sm[0]}, {t: "persona", v: P.title, small: true}, {t: "quote", v: P.desc},
     {t: "stats", cols: 2, items: [
-      [fmt(t.sessions), "个会话"],
-      [fmt(t.tokens), "token"],
-      [money(t.cost_usd), "按 API 价估算"],
-      [t.active_days + " 天", "和 AI 在一起"],
-      [R.models[0] ? R.models[0].name : "—", "本命模型"],
-      [R.harnesses[0] ? R.harnesses[0].name : "—", "主场软件"]
+      [fmt(t.sessions), sm[1]], [fmt(t.tokens), "token"], [money(t.cost_usd), sm[2]], [t.active_days + sm[3], sm[4]],
+      [R.models[0] ? R.models[0].name : "—", sm[5]], [R.harnesses[0] ? R.harnesses[0].name : "—", sm[6]]
     ]},
     sk.length ? {t: "tags", items: sk} : null,
-    {t: "text", v: "最晚 " + (R.latest_night ? "[[" + R.latest_night.time + "]]" : "—") + " · 巅峰 [[" + R.peak_month + " 月]] · 最活跃 [[" + R.peak_hour + " 点]]"},
-    {t: "note", v: "AI Wrapped · 本地生成，不上传任何数据"}
-  ].filter(Boolean));
+    {t: "text", v: K.sumLine(R.latest_night ? "[[" + R.latest_night.time + "]]" : "—", MO(R.peak_month), R.peak_hour)},
+    {t: "note", v: K.sumNote}
+  ]);
   return cards;
 }
 
@@ -458,7 +568,7 @@ function render(keepIndex) {
       (TOP_ICON ? '<img class="bgicon" alt="" src="' + TOP_ICON + '">' : "") +
       '<div class="wm">' + esc(WM[c.id] || "") + "</div>" +
       '<div class="content">' + c.blocks.map((b, j) => blockHTML(b).replace(/^<div class="/, '<div style="transition-delay:' + (j * 0.12).toFixed(2) + 's" class="blk ')).join("") + "</div>" +
-      (i > 0 ? '<div class="brand">AI WRAPPED · ' + R.year + "</div>" : "") + "</section>";
+      "</section>";
   }).join("");
   progress.innerHTML = cards.map(() => "<i></i>").join("");
   current = -1;
@@ -490,12 +600,28 @@ document.addEventListener("keydown", e => {
 function go(i, instant) { i = Math.max(0, Math.min(cards.length - 1, i)); deck.scrollTo({top: i * deck.clientHeight, behavior: instant ? "auto" : "smooth"}); if (instant) activate(i); }
 
 const redactBtn = document.getElementById("redactBtn");
-if (R.strict) document.getElementById("redactLabel").textContent = "严格脱敏";
+function applyUI() {
+  const u = T(), $ = id => document.getElementById(id);
+  document.documentElement.lang = LANG === "zh" ? "zh-CN" : LANG;
+  document.documentElement.style.setProperty("--serif", LANG === "ja" ? '"Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP",serif' : LANG === "en" ? '"New York","Iowan Old Style",Georgia,"Songti SC",serif' : '"Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC",serif');
+  $("langBtn").textContent = u.lang;
+  $("redactLabel").textContent = R.strict ? u.strict : redact ? u.redOn : u.redOff;
+  $("exportBtn").textContent = u.exp; $("expTitle").textContent = u.expTitle; $("expTip").textContent = u.expTip;
+  $("bSum").textContent = u.sum; $("bCur").textContent = u.cur; $("bLong").textContent = u.long;
+  $("saveImg").textContent = u.save; $("copyImg").textContent = u.copy; $("dl").textContent = u.dl; $("closeSheet").textContent = u.close;
+  document.title = ({zh: "我的 AI 年度报告", ja: "わたしの AI 年間レポート", en: "My AI Year"})[LANG];
+}
+document.getElementById("langBtn").onclick = () => {
+  LANG = LANGS[(LANGS.indexOf(LANG) + 1) % LANGS.length];
+  try { localStorage.setItem("aiar-lang", LANG); } catch (e) {}
+  applyUI();
+  render(current);
+};
 redactBtn.onclick = () => {
-  if (R.strict && redact) { document.getElementById("redactLabel").textContent = "严格脱敏"; return; }
+  if (R.strict && redact) return;
   redact = !redact;
   redactBtn.classList.toggle("off", !redact);
-  document.getElementById("redactLabel").textContent = redact ? "已脱敏" : "未脱敏";
+  applyUI();
   render(current);
 };
 
@@ -725,7 +851,7 @@ function cardCanvas(i) {
 function footer(ctx, W, y, pad) {
   ctx.font = "600 30px " + FONT; ctx.fillStyle = "rgba(255,255,255,.5)";
   ctx.fillText("AI WRAPPED · " + R.year, pad, y - 70);
-  ctx.textAlign = "right"; ctx.font = "400 26px " + FONT; ctx.fillText("本地生成 · 不上传任何数据", W - pad, y - 70); ctx.textAlign = "left";
+  ctx.textAlign = "right"; ctx.font = "400 26px " + FONT; ctx.fillText(T().foot, W - pad, y - 70); ctx.textAlign = "left";
 }
 function longCanvas() {
   const W = 750, pad = 56, sec = 70;
@@ -738,7 +864,7 @@ function longCanvas() {
   for (const s of list) { const th = THEMES[s.i % THEMES.length]; paintBg(ctx, 0, y, W, s.h, th, s.i, ""); drawBlocks(ctx, s.blocks, W, pad, y + sec, th); y += s.h; }
   ctx.fillStyle = BRAND.page; ctx.fillRect(0, y, W, 140);
   ctx.font = "600 22px " + FONT; ctx.fillStyle = "rgba(255,255,255,.55)"; ctx.textAlign = "center";
-  ctx.fillText("AI WRAPPED · " + R.year + " · 本地生成，不上传任何数据", W / 2, y + 78); ctx.textAlign = "left";
+  ctx.fillText("AI WRAPPED · " + R.year + " · " + T().foot, W / 2, y + 78); ctx.textAlign = "left";
   return c;
 }
 const sheet = document.getElementById("sheet"), preview = document.getElementById("preview"), dl = document.getElementById("dl");
@@ -751,18 +877,18 @@ if (window.claude && window.claude.use) window.claude.use("downloads").then(d =>
 document.getElementById("saveImg").onclick = async () => {
   const sb = document.getElementById("saveImg");
   if (!saver || !lastBlob) return;
-  try { await saver.save({filename: lastName, data: lastBlob}); sb.textContent = "已保存"; }
+  try { await saver.save({filename: lastName, data: lastBlob}); sb.textContent = T().saved; }
   catch (e) {
     const code = e && e.code;
-    if (code === "declined") sb.textContent = "保存图片";
-    else if (code === "rate_limited") sb.textContent = "稍等再试";
+    if (code === "declined") sb.textContent = T().save;
+    else if (code === "rate_limited") sb.textContent = "…";
     else { sb.style.display = "none"; }
   }
 };
 document.getElementById("copyImg").onclick = async () => {
   const cb = document.getElementById("copyImg");
-  try { await navigator.clipboard.write([new ClipboardItem({"image/png": lastBlob})]); cb.textContent = "已复制"; }
-  catch (e) { cb.textContent = "复制被拦截，请长按或右键保存"; }
+  try { await navigator.clipboard.write([new ClipboardItem({"image/png": lastBlob})]); cb.textContent = T().copied; }
+  catch (e) { cb.textContent = T().copyFail; }
 };
 async function exportImg(kind) {
   await Promise.all(Object.values(IMG).map(im => im.decode ? im.decode().catch(() => null) : null));
@@ -779,12 +905,15 @@ async function exportImg(kind) {
     lastName = dl.download;
     const sb = document.getElementById("saveImg");
     sb.style.display = saver ? "flex" : "none";
-    sb.textContent = "保存图片";
+    sb.textContent = T().save;
     cb.style.display = (navigator.clipboard && window.ClipboardItem) ? "flex" : "none";
-    cb.textContent = "复制图片";
+    cb.textContent = T().copy;
   }, "image/png");
 }
-const RENDER = (location.hash.match(/^#render-([a-z0-9-]+)$/) || [])[1];
+const RM = location.hash.match(/^#render-(?:(zh|ja|en)-)?([a-z0-9-]+)$/);
+const RENDER = RM ? RM[2] : undefined;
+if (RM && RM[1]) LANG = RM[1];
+applyUI();
 if (RENDER) {
   render();
   const draw = () => {

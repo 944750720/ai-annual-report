@@ -1,35 +1,61 @@
-# AI Wrapped：你的 AI 年度报告
+# AI 年度报告 · ai-annual-report
 
-仿网易云音乐年度听歌报告的「AI 版」。一条命令读取你电脑上 50 多种 AI 编程和聊天软件的本地会话记录，统计这一年你怎么用 AI，生成竖屏卡片式的单文件 HTML，外加可以直接发朋友圈、小红书、微博、X 的总结卡、长图和九宫格。
+**中文** · [日本語](README.ja.md) · [English](README.en.md)
+
+仿网易云音乐年度听歌报告的「AI 版」。一条命令读取你电脑上 50 多种 AI 编程和聊天软件的本地记录，统计这一年你怎么用 AI，生成竖屏卡片式的单文件 HTML，外加能直接发朋友圈、小红书、微博、X 的总结卡、长图和九宫格。页面和图片支持中文、日本語、English。
+
+<p align="center">
+  <img src="docs/preview-zh-summary.png" width="300" alt="总结卡预览">
+  <img src="docs/preview-zh-grid.png" width="340" alt="九宫格预览">
+</p>
+<p align="center"><sub>预览图用的是 <code>--demo</code> 示例数据，不是真实使用记录。</sub></p>
 
 - **它看什么**：用得最多的 AI 软件和模型、token 用量、按 API 价估算的花费、主要在干什么活、几点最活跃、最晚熬到几点、最忙的一天，还有年度 AI 人格和吐槽文案。
 - **它不看什么**：对话正文。只取时间、模型、token、工具名和会话标题。
 - **隐私**：全程离线，不联网，不调外部 API 或模型，只读不改原始记录，不碰任何凭据文件。
 
-> 下面两张图用的是 `--demo` 示例数据，不是真实使用记录。
+## 快速开始
 
-<p><img src="docs/demo-summary.png" width="280" alt="总结卡示例"> <img src="docs/demo-grid.png" width="300" alt="九宫格示例"></p>
+需要 Python 3.10+（只用标准库，不用 `pip install`）。渲染图片时会用本机的 Chrome、Edge 或 Chromium，没有也能生成 HTML。目前以 macOS 为主。
 
-## 安装
-
-不用 `pip install`，只依赖 Python 3.10+ 标准库。渲染 PNG 时会用到本机的 Chrome、Edge 或 Chromium，没有也能生成 HTML。目前以 macOS 为主。
-
-**作为 Agent Skill 安装（推荐）**：把整个目录放到你的 skills 目录，目录名用 `ai-annual-report`。
-
-- Claude Code：`~/.claude/skills/ai-annual-report`
-- Codex 等支持 Agent Skills 的工具：`~/.agents/skills/ai-annual-report`，或该工具自己的 skills 目录
-
-装好后对 agent 说「帮我生成今年的 AI 年度报告」，它会按 [SKILL.md](SKILL.md) 运行 `scripts/wrapped.py` 并把分享图给你。这个脚本默认生成全套素材，只打印 6 行摘要，agent 不需要读源码，上下文开销很小。
-
-**直接用命令行**：在这个目录下运行下面的命令。
-
-## 一条命令生成
+### 方式一：不安装，直接运行（npx）
 
 ```bash
-python3 -m ai_wrapped --share
+npx github:944750720/ai-annual-report
 ```
 
-扫描只要几秒，渲染 11 张图再要十几秒。产出在 `~/AI-Wrapped/<年份>/`：
+十几秒后会自动打开输出文件夹。只想先看看效果、不读你的任何记录：
+
+```bash
+npx github:944750720/ai-annual-report --demo
+```
+
+### 方式二：装成 Agent Skill，一句话生成
+
+一行命令装进 Claude Code（`-a codex` 装进 Codex，去掉 `-a` 会让你选）：
+
+```bash
+npx skills add 944750720/ai-annual-report -g -a claude-code
+```
+
+装好后对 agent 说「帮我生成今年的 AI 年度报告」。agent 只运行 `scripts/wrapped.py` 并读 6 行摘要，不读源码，几乎不占上下文。
+
+不用 npx 的话，克隆到 skills 目录也一样：
+
+```bash
+git clone https://github.com/944750720/ai-annual-report ~/.claude/skills/ai-annual-report
+```
+
+### 方式三：克隆后用 Python 运行
+
+```bash
+git clone https://github.com/944750720/ai-annual-report && cd ai-annual-report
+python3 scripts/wrapped.py
+```
+
+## 产出
+
+默认在 `~/AI-Wrapped/<年份>/`。下表是中文版的文件名；文件名跟随语言，日文版是 `サマリー.png`、`グリッド/`、`縦長.jpg`、`シェア用-…`、`自分用-…`，英文版是 `summary.png`、`grid/`、`long.jpg`、`share-…`、`private-…`。
 
 | 文件 | 用途 |
 |---|---|
@@ -39,35 +65,30 @@ python3 -m ai_wrapped --share
 | `分享用-ai-wrapped-<年份>.html` | 严格脱敏的单文件页面，可以直接发给别人或放到任何静态托管上 |
 | `仅自己看-ai-wrapped-<年份>.html` | 含原始会话标题，可切换脱敏，别发出去 |
 
-没装任何 AI 软件、只想看看效果：
+## 参数
 
-```bash
-python3 -m ai_wrapped --demo --share
-```
-
-常用参数：
+`npx …`、`python3 scripts/wrapped.py` 和 `python3 -m ai_wrapped` 都接受下面的参数：
 
 | 参数 | 作用 |
 |---|---|
-| `--share` | 生成上面整套分享素材 |
-| `--brief` | 精简输出，只打印几行结果摘要（`scripts/wrapped.py` 默认带上 `--share --brief`） |
+| `--lang zh` / `ja` / `en` | 页面和分享图的语言，默认跟随系统语言；页面右下角也能随时切换 |
 | `--year 2025` | 统计指定年份，默认今年 |
-| `--out-dir 路径` | 输出目录，默认 `~/AI-Wrapped/<年份>` |
 | `--demo` | 用内置示例数据，不读本机任何记录 |
-| `--strict` | 不带 `--share` 时，生成严格脱敏的 HTML |
-| `--out 路径.html` | 不带 `--share` 时，指定 HTML 输出文件 |
-| `--only claude-code,codex` | 只跑指定 harness |
-| `--skip cursor` | 跳过指定 harness |
-| `--include-cloud` | 把云端同步回本机的全部历史都算进来（默认只算本机开始有记录之后的部分） |
-| `--no-icons` | 不在页面里放 AI 软件图标 |
-| `--list` | 列出支持的 harness、数据路径和本机检测结果 |
-| `--json 路径.json` | 另存一份汇总 JSON（只有汇总指标，没有对话内容） |
+| `--out-dir 路径` | 输出目录，默认 `~/AI-Wrapped/<年份>` |
+| `--no-icons` | 不在页面里放 AI 软件图标（图标是各家商标） |
+| `--include-cloud` | 把云端同步回本机的更早历史也算进来（默认只算本机开始有记录之后的部分） |
+| `--only claude-code,codex` / `--skip cursor` | 只跑或跳过指定软件 |
+| `--html-only` | 只出严格脱敏的 HTML，不渲染图片（`scripts/wrapped.py` 专用） |
+| `--verbose` | 打印逐个软件的扫描日志（`scripts/wrapped.py` 专用） |
+| `--no-open` | 生成后不自动打开文件夹（npx 专用） |
+| `--list` | 列出支持的软件、数据路径和本机检测结果（配合 `python3 -m ai_wrapped`） |
 
 ## 页面怎么用
 
 - 上下滑动（手机）或滚轮、方向键、空格（电脑）翻页，共约 17 张卡片：开场、第一次对话、会话总量、token 总量、最常用软件、本命模型、估算花费、任务类型、反复在做的事、活跃时段、最晚的深夜、最忙的一天、月度趋势、相处习惯、年度关键词、年度 AI 人格、总结分享卡。
 - 整套配色和背景纹样跟着「你今年用得最多的 AI」走：Claude 系是暖陶土色 + 光芒纹，Codex 是墨绿 + 同心环，Cursor 是银灰 + 透视网格，Gemini / Antigravity 是蓝紫 + 星光，Grok 是黑白紫 + 斜线，Copilot 是紫青 + 波纹，其他软件用默认的网易云红。背景是缓慢流动的渐变光斑加颗粒质感，封面是印着年度 AI 名字的唱片。
 - **AI 图标**：直接从本机已安装的 App（`/Applications/*.app` 里的 `.icns`）取图标，用标准库离线解析，不联网下载。年度 AI 的图标会出现在唱片中心、每张卡片的背景（放大、倾斜、半透明）、软件排行和总结卡上；排行里其他装了 App 的软件也带小图标。没装对应 App 的（比如纯命令行工具）就只用配色和纹样。图标是各家公司的商标，不想带图标时加 `--no-icons`。
+- 右下角 **语言按钮**（中 / 日 / EN）：随时切换页面语言，导出的分享图跟着当前语言。
 - 右下角 **「已脱敏 / 未脱敏」** 开关：默认开启，隐藏可能是项目名、公司名、人名的关键词和项目名；关闭后才显示。
 - 右下角 **「导出分享图」**：在浏览器本地用 Canvas 绘制 PNG，可选「总结卡」（1080×1920）、「当前这页」（1080×1920）、「长图」（750 宽，全部卡片拼接）。手机上长按预览图即可保存。导出时跟随当前脱敏开关。
 - 网址后加 `#5` 可直接打开第 5 张卡片。
@@ -186,7 +207,7 @@ python3 -m ai_wrapped --demo --share
 
 ```
 ai_wrapped/
-  __main__.py      命令行入口
+  __main__.py      命令行入口（python3 -m ai_wrapped）
   export.py        用本机浏览器离线渲染分享图
   demo.py          示例数据
   runner.py        子进程里跑单个 adapter，并禁用网络
@@ -201,8 +222,9 @@ ai_wrapped/
   render.py        生成单文件 HTML
   template.html    页面模板（样式和脚本全部内联）
 scripts/wrapped.py agent 入口：一键生成分享素材，精简输出
+bin/cli.js         npx 入口：找到本机 Python 后调用 scripts/wrapped.py
 data/pricing.json  模型价格表
 research/          每个 harness 的调研笔记
-docs/              README 用的示例图（示例数据）
+docs/              README 用的预览图（示例数据，中日英各一套）
 SKILL.md           Agent Skill 入口
 ```

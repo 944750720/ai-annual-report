@@ -17,7 +17,6 @@ from .pricing import estimate, price_for
 
 GAP = timedelta(minutes=30)
 USD_CNY = 7.1
-WEEKDAYS = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"]
 
 
 def _sensitive_terms(sessions: list[Session]) -> set[str]:
@@ -67,12 +66,12 @@ def _streak(days: set[date]) -> tuple[int, str, str]:
             n += 1
         if n > best:
             best, start_best, end_best = n, d, cur
-    fmt = lambda x: f"{x.month}月{x.day}日" if x else ""
+    fmt = lambda x: x.isoformat() if x else ""
     return best, fmt(start_best), fmt(end_best)
 
 
 def _fmt_day(d: date) -> str:
-    return f"{d.month}月{d.day}日"
+    return d.isoformat()
 
 
 def _fmt_time(ts: datetime) -> str:
@@ -82,16 +81,16 @@ def _fmt_time(ts: datetime) -> str:
 INTERNAL_MODELS = re.compile(r"auto-review|guardian|<synthetic>|^(default|auto|unknown|none)$", re.I)
 
 TOOL_GROUPS = [
-    (r"^(bash|shell|exec_command|run_terminal|terminal|run_command|execute_command|local_shell|run_shell|powershell|command)", "终端命令"),
-    (r"(multi_?edit|^edit|str_replace|apply_patch|edit_file|replace_in_file|search_replace|patch)", "改代码"),
-    (r"^(write|write_file|create_file|write_to_file|new_file)", "写文件"),
-    (r"^(read|read_file|view|view_file|cat|open_file|notebookread)", "读文件"),
-    (r"(grep|glob|search_files|codebase_search|file_search|find_files|list_files|list_dir|ls$|ripgrep)", "搜代码"),
-    (r"(websearch|web_search|google_search|search_web)", "联网搜索"),
-    (r"(webfetch|web_fetch|fetch|browser|navigate|read_url)", "抓网页"),
-    (r"^(task|agent|spawn|subagent|delegate)", "派子代理"),
-    (r"(todo|plan)", "列计划"),
-    (r"^mcp__", "MCP 工具"),
+    (r"^(bash|shell|exec_command|run_terminal|terminal|run_command|execute_command|local_shell|run_shell|powershell|command)", "shell"),
+    (r"(multi_?edit|^edit|str_replace|apply_patch|edit_file|replace_in_file|search_replace|patch)", "edit"),
+    (r"^(write|write_file|create_file|write_to_file|new_file)", "write"),
+    (r"^(read|read_file|view|view_file|cat|open_file|notebookread)", "read"),
+    (r"(grep|glob|search_files|codebase_search|file_search|find_files|list_files|list_dir|ls$|ripgrep)", "search"),
+    (r"(websearch|web_search|google_search|search_web)", "web"),
+    (r"(webfetch|web_fetch|fetch|browser|navigate|read_url)", "fetch"),
+    (r"^(task|agent|spawn|subagent|delegate)", "agent"),
+    (r"(todo|plan)", "plan"),
+    (r"^mcp__", "mcp"),
 ]
 _TOOL_RX = [(re.compile(p, re.I), label) for p, label in TOOL_GROUPS]
 
@@ -101,7 +100,7 @@ def tool_group(name: str) -> str:
     for rx, label in _TOOL_RX:
         if rx.search(name):
             return label
-    return "其他工具"
+    return "other"
 
 
 def build_report(sessions: list[Session], year: int, harness_labels: dict[str, str], detected: list[str], include_cloud: bool = False) -> dict:
@@ -178,7 +177,7 @@ def build_report(sessions: list[Session], year: int, harness_labels: dict[str, s
         for e in s.events:
             if e.role == "tool" and e.tool:
                 g = tool_group(e.tool)
-                tool_kinds[{"改代码": "edit", "写文件": "edit", "终端命令": "shell", "联网搜索": "web", "抓网页": "web"}.get(g, "misc")] += 1
+                tool_kinds[{"edit": "edit", "write": "edit", "shell": "shell", "web": "web", "fetch": "web"}.get(g, "misc")] += 1
         cat = classify.classify_with_tools(title, has_user, tool_kinds)
         safe_title = classify.sanitize_title(s.title, sensitive) if s.title else ""
         if not s.is_subagent:
@@ -188,7 +187,7 @@ def build_report(sessions: list[Session], year: int, harness_labels: dict[str, s
             if safe_title:
                 title_count[safe_title] += 1
                 title_raw.setdefault(safe_title, classify.clean_prompt(s.title)[:40])
-                title_cat[safe_title] = classify.LABELS.get(cat, "其他")
+                title_cat[safe_title] = cat
                 title_last[safe_title] = max(title_last.get(safe_title, s.events[-1].ts), s.events[-1].ts)
             if s.project:
                 projects[_project_label(s.project)] += 1
@@ -271,7 +270,7 @@ def build_report(sessions: list[Session], year: int, harness_labels: dict[str, s
                 night_days.add(d)
                 minutes = e.ts.hour * 60 + e.ts.minute
                 if latest_night is None or minutes > latest_night[0]:
-                    latest_night = (minutes, e.ts, label, classify.LABELS.get(cat, "其他"), title, safe_title)
+                    latest_night = (minutes, e.ts, label, cat, title, safe_title)
 
     active_days = set(day_user)
     streak, streak_from, streak_to = _streak(active_days)
@@ -318,7 +317,7 @@ def build_report(sessions: list[Session], year: int, harness_labels: dict[str, s
         bd = max(day_user, key=lambda d: (day_user[d], day_tokens[d]))
         busiest = {
             "date": _fmt_day(bd),
-            "weekday": WEEKDAYS[bd.weekday()],
+            "weekday": bd.weekday(),
             "user": day_user[bd],
             "tokens": day_tokens[bd],
             "sessions": len(day_sessions.get(bd, ())),
@@ -404,7 +403,7 @@ def build_report(sessions: list[Session], year: int, harness_labels: dict[str, s
         "hours": hours,
         "weekdays": weekdays,
         "peak_hour": peak_hour,
-        "peak_weekday": WEEKDAYS[peak_weekday],
+        "peak_weekday": peak_weekday,
         "months": [{"m": i + 1, **{k: (round(v, 2) if isinstance(v, float) else v) for k, v in months[i].items()}} for i in range(12)],
         "peak_month": peak_month + 1,
         "busiest_day": busiest,
