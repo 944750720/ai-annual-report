@@ -39,6 +39,12 @@ npx github:944750720/ai-annual-report
 git clone https://github.com/944750720/ai-annual-report && python3 ai-annual-report/scripts/run.py
 ```
 
+## スマホの AI アプリで
+
+PC がなくても使えます。[prompts/mobile-ja.md](prompts/mobile-ja.md) の prompt を全文コピーして、Gemini、ChatGPT、Claude などのアプリに送るだけ。そのアプリでの会話を振り返って、アニメーション付きの縦長カードを 9 枚作ってくれます。1 枚ずつスクリーンショットすれば投稿できます。
+
+スマホ版はアプリ自身の会話検索に頼るので、数字は推定値です。どこまで検索できるかはアプリと設定次第で、トークン数や費用は取得できません。
+
 ## 出力
 
 既定の出力先は `~/AI-Annual-Report/<年>/`：

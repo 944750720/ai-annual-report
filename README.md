@@ -39,6 +39,12 @@ npx github:944750720/ai-annual-report
 git clone https://github.com/944750720/ai-annual-report && python3 ai-annual-report/scripts/run.py
 ```
 
+## 手机上的 AI App
+
+没有电脑也能玩：把 [prompts/mobile-zh.md](prompts/mobile-zh.md) 里的整段 prompt 复制到 Gemini、ChatGPT、Claude 等 App 里发送。AI 会回顾你在这个 App 里的对话，生成 9 张带动画的竖版卡片，逐张截图就能发九宫格。
+
+手机版靠 App 自己检索历史对话，数字是估算；能不能检索、检索得多全，取决于 App 和你是否开启了相关功能。token 和花费在手机上拿不到。
+
 ## 产出
 
 默认输出到 `~/AI-Annual-Report/<年份>/`：

@@ -39,6 +39,12 @@ Fully offline: no AI is called and the built-in copy is used. Add `--demo` to tr
 git clone https://github.com/944750720/ai-annual-report && python3 ai-annual-report/scripts/run.py
 ```
 
+## On mobile AI apps
+
+No computer needed: copy the whole prompt from [prompts/mobile-en.md](prompts/mobile-en.md) into Gemini, ChatGPT, Claude or another AI app. It looks back over your chats in that app and builds 9 animated vertical cards; screenshot them one by one to post.
+
+The mobile version relies on the app's own chat search, so the numbers are estimates. How much it can see depends on the app and your settings, and tokens and cost aren't available on mobile.
+
 ## Output
 
 Written to `~/AI-Annual-Report/<year>/` by default:

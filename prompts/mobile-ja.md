@@ -1,0 +1,142 @@
+# スマホの AI アプリ向け年間レポート（prompt）
+
+下の全文を Gemini、ChatGPT、Claude などの AI アプリにそのまま送ると、そのアプリでの過去の会話をもとに、アニメーション付きの縦長カード 9 枚を作ってくれます。1 枚ずつスクリーンショットすれば、そのまま投稿できます。
+
+数字の正確さは、アプリが過去の会話を検索できるかどうかで変わります。トークン数や費用はスマホのアプリからは取得できません。
+
+````text
+NetEase Cloud Music の年間レポート風に、「AI 年間レポート」を作ってください。対象は、このアプリでのあなたとの会話だけです。アニメーション付きの縦長カード 9 枚にしてください。
+
+【ステップ 1：何が見えるかを先に正直に教えて】
+- 過去の会話を検索するツール（過去のチャット検索、最近の会話一覧など）があれば、今年の会話を月ごとに何度も検索して、全部見てから集計してください。
+- 長期記憶しかない場合は、記憶だけをもとに書いてください。
+- どちらもない場合は、できないとはっきり伝え、どの機能をオンにすればよいか教えてください。作り話はしないでください。
+
+【ステップ 2：集計のルール】
+- 実際に見えた情報だけを使ってください。取れない数字は無理に作らず、確かに分かる内容に置き換えてください。推定値には「約」を付けてください。
+- 会話のタイトル、時刻、テーマだけを見て、会話の本文は引用しないでください。
+- プロジェクト名、社名、人名、アカウント、住所はすべて「××」に置き換え、健康・恋愛・お金などのプライベートな話題は「ちょっと言えない話題」とだけ書いてください。
+
+【ステップ 3：9 枚のカードの中身】
+1. はじめまして：今年はじめて話しかけてくれた日と、そのテーマ
+2. この一年：会話の総数と、週あたりの平均回数
+3. いちばん頼まれたこと：カテゴリ別の上位 3 つと割合
+4. 何度も出てきたテーマ：3 つの話題と回数
+5. いちばん遅い時間：何時に、どんなカテゴリの話をしていたか
+6. いちばん忙しかった頃：どの月で、何に追われていたか
+7. 今年のキーワード：5 つ
+8. AI パーソナリティ：ユーモアのある称号、2 文の説明、サブタグ 3 つ
+9. まとめカード：称号と 6 つのデータ
+各カードの最後に、NetEase 風のやさしいツッコミを 1 文（25 文字以内）。
+
+【ステップ 4：出力】
+Web プレビュー、canvas、artifact などの機能で、下の HTML テンプレートを実行してください。ルール：
+- スタイルとスクリプトはそのまま残し、YEAR、APP、CARDS 配列の中身だけを変えてください（下のデータは例なので、すべて私のデータに置き換えてください）。
+- カードの項目：hue 色相（例の値のままで OK）、wm 背景の英字透かし、kicker 小見出し、big 大きな文字（数値ならカウントアップ）、unit 数値の単位、title が true なら大きな文字を小さめに（長い称号向け）、sub 補足、rows ランキング [名前, 表示値, バーの割合]、tags タグ、grid データ枠 [値, 説明]、quote ツッコミ、cover が true ならレコードを表示。
+- 外部リソースは一切読み込まないでください。
+- どうしても HTML を実行できない場合は、9 枚のカードをテキストで出力し、それぞれ「—— 01 / 09 ——」で始めてください。
+
+最後に、ページの外で 1 文だけ、データの出どころと信頼度を書いてください。例：「検索できた約 120 件の会話にもとづく。回数は推定値」。
+
+テンプレート：
+
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>わたしの AI 年間レポート</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#07050b;color:#fff;font-family:-apple-system,"PingFang SC","Hiragino Sans","Noto Sans CJK SC",sans-serif}
+.deck{height:100dvh;overflow-y:auto;scroll-snap-type:y mandatory}
+.deck::-webkit-scrollbar{display:none}
+.card{height:100dvh;scroll-snap-align:start;display:flex;align-items:center;justify-content:center}
+.in{position:relative;overflow:hidden;width:100vw;height:100dvh;padding:12% 9% 10%;display:flex;flex-direction:column;justify-content:center;gap:4.2%;background:hsl(var(--h) 45% 7%)}
+@media (min-aspect-ratio:10/16){.in{border-radius:28px;height:94dvh;width:52.9dvh}}
+.b{position:absolute;border-radius:50%;filter:blur(50px);opacity:.75;animation:drift 16s ease-in-out infinite alternate}
+.b1{width:85%;height:55%;left:-25%;top:-12%;background:hsl(var(--h) 90% 55%)}
+.b2{width:75%;height:50%;right:-30%;top:35%;background:hsl(calc(var(--h) + 50) 90% 50%);animation-duration:21s}
+.b3{width:70%;height:45%;left:-10%;bottom:-20%;background:hsl(calc(var(--h) - 40) 85% 45%);animation-duration:26s}
+@keyframes drift{0%{transform:translate(0,0) scale(1)}50%{transform:translate(12%,8%) scale(1.15)}100%{transform:translate(-8%,14%) scale(.95)}}
+.in::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.14;mix-blend-mode:overlay;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.wm{position:absolute;right:-4%;bottom:2%;font-size:min(30vw,17dvh);font-weight:900;letter-spacing:-.04em;color:rgba(255,255,255,.06);line-height:1;pointer-events:none}
+.in>*:not(.b):not(.wm){position:relative;z-index:1}
+.k{font-size:min(3.6vw,2dvh);letter-spacing:.18em;color:rgba(255,255,255,.7)}
+.k::before{content:"";display:inline-block;width:1.6em;height:2px;background:hsl(var(--h) 95% 70%);vertical-align:middle;margin-right:.6em}
+.big{font-size:min(17vw,9.6dvh);font-weight:900;line-height:1;letter-spacing:-.02em;background:linear-gradient(100deg,#fff 30%,hsl(var(--h) 100% 82%));-webkit-background-clip:text;background-clip:text;color:transparent}
+.big small{font-size:.3em;font-weight:700;margin-left:.15em;-webkit-text-fill-color:rgba(255,255,255,.85)}
+.big.t{font-size:min(10.5vw,6dvh)}
+.sub{font-size:min(4.2vw,2.35dvh);line-height:1.6;color:rgba(255,255,255,.88)}
+.rows{display:flex;flex-direction:column;gap:min(2.4vw,1.35dvh)}
+.row{position:relative;display:flex;justify-content:space-between;align-items:center;padding:min(2.4vw,1.35dvh) min(3.4vw,1.9dvh);border-radius:12px;background:rgba(255,255,255,.08);font-size:min(3.9vw,2.2dvh);overflow:hidden}
+.row i{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,hsl(var(--h) 90% 62% / .55),hsl(var(--h) 90% 62% / .15));transition:width 1.3s cubic-bezier(.2,.8,.2,1)}
+.row span,.row b{position:relative}
+.row b{font-weight:800}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:min(2.6vw,1.45dvh)}
+.grid div{padding:min(3.4vw,1.9dvh);border-radius:14px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.08)}
+.grid b{display:block;font-size:min(5.6vw,3.15dvh);font-weight:800}
+.grid span{font-size:min(3.2vw,1.8dvh);color:rgba(255,255,255,.6)}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tags span{padding:.35em .9em;border-radius:99px;background:rgba(255,255,255,.12);font-size:min(3.8vw,2.1dvh);font-weight:600}
+.q{font-size:min(4.4vw,2.5dvh);line-height:1.65;padding:min(3.4vw,1.9dvh) min(4vw,2.2dvh);border-left:3px solid hsl(var(--h) 95% 70%);background:rgba(255,255,255,.07);border-radius:0 14px 14px 0;font-family:"Songti SC","Noto Serif CJK SC",serif}
+.foot{position:absolute!important;left:9%;right:9%;bottom:4%;display:flex;justify-content:space-between;font-size:min(2.8vw,1.55dvh);color:rgba(255,255,255,.45);letter-spacing:.08em}
+.vinyl{width:min(46vw,26dvh);aspect-ratio:1;border-radius:50%;margin:0 auto 2%;background:radial-gradient(circle,hsl(var(--h) 90% 60%) 0 17%,#111 17.5% 19%,transparent 19.5%),repeating-radial-gradient(circle,#141014 0 2px,#1d181d 2px 4px);box-shadow:0 20px 60px rgba(0,0,0,.6),inset 0 0 0 2px rgba(255,255,255,.06);animation:spin 9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.r{opacity:0;transform:translateY(28px);filter:blur(6px);transition:opacity .8s,transform .8s cubic-bezier(.2,.8,.2,1),filter .8s;transition-delay:calc(var(--i) * 120ms + 150ms)}
+.on .r{opacity:1;transform:none;filter:none}
+.dots{position:fixed;right:10px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:7px;z-index:9}
+.dots b{width:5px;height:5px;border-radius:9px;background:rgba(255,255,255,.3);transition:all .3s}
+.dots b.on{height:18px;background:#fff}
+.hint{text-align:center;margin-top:2%;font-size:min(3.4vw,1.9dvh);color:rgba(255,255,255,.6);animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px)}}
+</style></head><body>
+<div class="deck" id="deck"></div><div class="dots" id="dots"></div>
+<script>
+const YEAR = 2026, APP = "Gemini";
+const CARDS = [
+  {hue: 330, wm: "HELLO", kicker: "はじめまして", cover: true, big: "1月3日", sub: "今年はじめて話しかけてくれた日。テーマは××についての質問だった", quote: "この一年でこんなに話すなんて、まだ知らなかったね。"},
+  {hue: 265, wm: "CHATS", kicker: "この一年", big: 486, unit: "回", sub: "週に平均 9.3 回、いちばん多い週は 31 回", quote: "家族への返信より、マメかもしれない。"},
+  {hue: 200, wm: "TASKS", kicker: "いちばん頼まれたこと", big: "コード", rows: [["コード", "約 41%", 41], ["仕事の文書", "約 23%", 23], ["新しい勉強", "約 15%", 15]], quote: "半分くらいは、バグと知恵比べ。"},
+  {hue: 185, wm: "AGAIN", kicker: "何度も出てきたテーマ", big: "またこれ", rows: [["API エラーの調査", "17 回", 85], ["週報の手直し", "12 回", 60], ["英文メール", "9 回", 45]], quote: "何度も聞いてくれた質問がある。"},
+  {hue: 250, wm: "NIGHT", kicker: "いちばん遅い時間", big: "03:06", sub: "12月5日の深夜、仕事の相談をしていた", quote: "街が眠っても、私たちは起きていた。"},
+  {hue: 15, wm: "BUSY", kicker: "いちばん忙しかった頃", big: "11月", sub: "この月は 96 回。ほとんどがあるリリースの話", quote: "あの月は、きっと大変だったよね。"},
+  {hue: 285, wm: "WORDS", kicker: "今年のキーワード", big: "デプロイ", tags: ["デプロイ", "週報", "デバッグ", "翻訳", "面接"], quote: "この五つの言葉が、あなたの一年。"},
+  {hue: 300, wm: "YOU", kicker: "あなたの AI パーソナリティ", big: "深夜のサイバー修行者", title: true, sub: "昼は仕事、夜は修行。ひらめきは決まって午前零時を過ぎてから。", tags: ["効率の鬼", "週報職人", "やさしい質問者"], quote: "この一年、一緒にいてくれてありがとう。"},
+  {hue: 340, wm: String(YEAR), kicker: "わたしの " + YEAR + " AI 年間レポート · " + APP, big: "深夜のサイバー修行者", title: true, grid: [["486 回", "おしゃべり"], ["コード", "いちばん多い用事"], ["03:06", "いちばん遅い時間"], ["11月", "いちばん忙しい月"], ["デプロイ", "今年のキーワード"], ["1月3日", "はじめまして"]], quote: "来年も、よろしくね。"}
+];
+const deck = document.getElementById("deck"), dots = document.getElementById("dots");
+const esc = s => String(s).replace(/[&<>]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;"}[c]));
+CARDS.forEach((c, n) => {
+  let i = 0, h = "";
+  const r = (cls, html) => `<div class="${cls} r" style="--i:${i++}">${html}</div>`;
+  if (c.cover) h += r("vinyl", "");
+  h += r("k", esc(c.kicker));
+  const isNum = typeof c.big === "number";
+  h += r("big" + (c.title ? " t" : ""), `<span ${isNum ? `data-n="${c.big}"` : ""}>${isNum ? 0 : esc(c.big)}</span>${c.unit ? `<small>${esc(c.unit)}</small>` : ""}`);
+  if (c.sub) h += r("sub", esc(c.sub));
+  if (c.grid) h += r("grid", c.grid.map(([a, b]) => `<div><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join(""));
+  if (c.rows) h += r("rows", c.rows.map(([a, b, p]) => `<div class="row" data-p="${p}"><i></i><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join(""));
+  if (c.tags) h += r("tags", c.tags.map(t => `<span>${esc(t)}</span>`).join(""));
+  if (c.quote) h += r("q", esc(c.quote));
+  const sec = document.createElement("section");
+  sec.className = "card";
+  sec.innerHTML = `<div class="in" style="--h:${c.hue}"><div class="b b1"></div><div class="b b2"></div><div class="b b3"></div><div class="wm">${esc(c.wm)}</div>${h}${n === 0 ? '<div class="hint">上にスワイプ ↑</div>' : ""}<div class="foot"><span>AI 年間レポート · ${YEAR}</span><span>${n + 1} / ${CARDS.length}</span></div></div>`;
+  deck.appendChild(sec);
+  dots.appendChild(document.createElement("b"));
+});
+const count = el => {
+  const to = +el.dataset.n, t0 = performance.now();
+  const step = t => { const p = Math.min((t - t0) / 1400, 1); el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3))).toLocaleString(); if (p < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+};
+const observer = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  const sec = e.target, idx = [...deck.children].indexOf(sec);
+  if (!sec.classList.contains("on")) {
+    sec.classList.add("on");
+    sec.querySelectorAll("[data-n]").forEach(count);
+    sec.querySelectorAll(".row").forEach((row, k) => setTimeout(() => row.querySelector("i").style.width = row.dataset.p + "%", 500 + k * 150));
+  }
+  [...dots.children].forEach((d, k) => d.classList.toggle("on", k === idx));
+}), {threshold: .6});
+[...deck.children].forEach(s => observer.observe(s));
+</script></body></html>
+````
