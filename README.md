@@ -4,12 +4,12 @@
 
 仿网易云音乐年度报告的「AI 版」。一条命令读取本机 50 多种 AI 编程和聊天软件（Claude Code、Codex、Cursor、Gemini CLI、Copilot、Grok……）的本地记录，生成你的 AI 年度报告和能直接发朋友圈、小红书、X 的分享图。
 
-<p align="center"><img src="docs/zh/summary.jpg" width="420" alt="总结卡"></p>
+<p align="center"><img src="docs/zh/2026-summary.jpg" width="420" alt="总结卡"></p>
 
 <table>
-  <tr><td><img src="docs/zh/01.jpg" width="100%"></td><td><img src="docs/zh/02.jpg" width="100%"></td><td><img src="docs/zh/03.jpg" width="100%"></td></tr>
-  <tr><td><img src="docs/zh/04.jpg" width="100%"></td><td><img src="docs/zh/05.jpg" width="100%"></td><td><img src="docs/zh/06.jpg" width="100%"></td></tr>
-  <tr><td><img src="docs/zh/07.jpg" width="100%"></td><td><img src="docs/zh/08.jpg" width="100%"></td><td><img src="docs/zh/09.jpg" width="100%"></td></tr>
+  <tr><td><img src="docs/zh/2026-card-01.jpg" width="100%"></td><td><img src="docs/zh/2026-card-02.jpg" width="100%"></td><td><img src="docs/zh/2026-card-03.jpg" width="100%"></td></tr>
+  <tr><td><img src="docs/zh/2026-card-04.jpg" width="100%"></td><td><img src="docs/zh/2026-card-05.jpg" width="100%"></td><td><img src="docs/zh/2026-card-06.jpg" width="100%"></td></tr>
+  <tr><td><img src="docs/zh/2026-card-07.jpg" width="100%"></td><td><img src="docs/zh/2026-card-08.jpg" width="100%"></td><td><img src="docs/zh/2026-card-09.jpg" width="100%"></td></tr>
 </table>
 <p align="center"><sub>以上为 <code>--demo</code> 示例数据，文案由 Claude 撰写。</sub></p>
 

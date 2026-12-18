@@ -4,12 +4,12 @@
 
 A Spotify-Wrapped-style year in review for your AI tools. One command reads the local records of 50+ AI coding and chat tools on your Mac (Claude Code, Codex, Cursor, Gemini CLI, Copilot, Grok, …) and builds your AI annual report plus images ready to post.
 
-<p align="center"><img src="docs/en/summary.jpg" width="420" alt="Summary card"></p>
+<p align="center"><img src="docs/en/2026-summary.jpg" width="420" alt="Summary card"></p>
 
 <table>
-  <tr><td><img src="docs/en/01.jpg" width="100%"></td><td><img src="docs/en/02.jpg" width="100%"></td><td><img src="docs/en/03.jpg" width="100%"></td></tr>
-  <tr><td><img src="docs/en/04.jpg" width="100%"></td><td><img src="docs/en/05.jpg" width="100%"></td><td><img src="docs/en/06.jpg" width="100%"></td></tr>
-  <tr><td><img src="docs/en/07.jpg" width="100%"></td><td><img src="docs/en/08.jpg" width="100%"></td><td><img src="docs/en/09.jpg" width="100%"></td></tr>
+  <tr><td><img src="docs/en/2026-card-01.jpg" width="100%"></td><td><img src="docs/en/2026-card-02.jpg" width="100%"></td><td><img src="docs/en/2026-card-03.jpg" width="100%"></td></tr>
+  <tr><td><img src="docs/en/2026-card-04.jpg" width="100%"></td><td><img src="docs/en/2026-card-05.jpg" width="100%"></td><td><img src="docs/en/2026-card-06.jpg" width="100%"></td></tr>
+  <tr><td><img src="docs/en/2026-card-07.jpg" width="100%"></td><td><img src="docs/en/2026-card-08.jpg" width="100%"></td><td><img src="docs/en/2026-card-09.jpg" width="100%"></td></tr>
 </table>
 <p align="center"><sub>Images use the <code>--demo</code> sample data, with copy written by Claude.</sub></p>
 
