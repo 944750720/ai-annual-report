@@ -11,6 +11,11 @@ from concurrent.futures import ProcessPoolExecutor, as_completed
 from datetime import datetime
 from pathlib import Path
 
+from ._pyfind import ensure as _ensure_python
+
+if __name__ == "__main__":
+    _ensure_python(["-m", "ai_annual_report"] + sys.argv[1:])
+
 from .adapters import load_adapters
 from .runner import block_network as _block_network, run_adapter as _run_adapter
 from .render import render_html, strip_sensitive

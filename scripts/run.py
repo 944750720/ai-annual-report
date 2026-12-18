@@ -10,6 +10,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from ai_annual_report._pyfind import ensure
+
+ensure([str(Path(__file__).resolve())] + sys.argv[1:])
+
 from ai_annual_report.__main__ import main
 
 if __name__ == "__main__":
