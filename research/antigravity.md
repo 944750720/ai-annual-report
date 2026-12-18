@@ -1,0 +1,10 @@
+# Antigravity
+
+- 数据路径：IDE `~/.gemini/antigravity/`，CLI `~/.gemini/antigravity-cli/`（结构相同，同一 adapter 处理，按会话 id 去重）。`~/Library/Application Support/Antigravity` 测试机是 Electron 外壳数据（Cookies、Local Storage 等），没有 `User/globalStorage/state.vscdb`，不读。
+- 三层来源，按优先级：
+  1. `brain/<id>/.system_generated/logs/transcript_full.jsonl`（或 `transcript.jsonl`）：明文 JSONL，每行一个 step：`step_index, source(USER_EXPLICIT/MODEL/SYSTEM), type(USER_INPUT/PLANNER_RESPONSE/GENERIC/ERROR_MESSAGE/SYSTEM_MESSAGE), created_at(秒级 ISO), content`；PLANNER_RESPONSE 带 `model`（如 `gemini-4-hydrogen-high`）、`input_tokens`、`cache_read_tokens`、`output_tokens`、`tool_calls[{name,args}]`。用户输入包在 `<USER_REQUEST>` 里，后面跟 `<ADDITIONAL_METADATA>` 等注入，只取 USER_REQUEST 部分。
+  2. `conversations/<id>.db`（SQLite，不是加密 .pb）：`steps(idx, step_type, metadata blob, step_payload blob)`，blob 是未加密 protobuf，标准库手写 varint 解析。step_type 14=用户输入，15=模型回复，132=工具调用，17/101=系统消息。metadata：f1=创建时间{秒,纳秒}，f4.2=工具名，f9=用量，f11=模型枚举。用量 f9：1=模型枚举，2=非缓存输入，3=输出（含思考），5=缓存读，9=思考 token，10=回复 token，7=消息 id。`gen_metadata.data` 的 f1.19 是模型名（不带 `-high` 档位）。step idx 与 transcript 的 step_index 一一对应，用它把 transcript 的 output 拆成 output/reasoning。
+  3. `conversation_summaries.db` 的 `conversation_summaries` 表：`title, step_count, last_modified_time, last_user_input_time, workspace_uris, project_id, parent_conversation_id, nesting_depth, raw_summary(protobuf, f7=创建时间)`。用于标题、项目、子代理判断；前两层都没有时只产出一个时间点（创建时间→最后输入时间→brain 目录/.pb 文件时间）的 user 事件。
+- token：可得（含缓存读、思考）。字段 9/10 哪个是思考是推断的：带 thinking 文本的步骤 f9 明显偏大，且 f9+f10=f3。
+- 坑：老版本 `conversations/*.pb` 是加密的，无法解析，只能兜底计会话数+时间；transcript 时间只到秒；`project_id` 为 `outside-of-project` 时 project 留空；`annotations/*.pbtxt`、`agyhub_summaries_proto.pb`、`antigravity_state.pbtxt` 不含统计所需信息，不读；`daemon/`、`credential-user-scope`、Cookies 等不碰。
+- 测试机实测：1 个会话（IDE；antigravity-cli 的 summaries 里那 1 行是同一个会话 id，被去重），30 个事件（user 4 / assistant 13 / tool 13，3 种工具），时间 2026-11-27 ~ 2026-12-16；token：input 130,369，cache_read 281,500，output 9,759，reasoning 5,770；模型 `gemini-4-hydrogen-high` ×13。

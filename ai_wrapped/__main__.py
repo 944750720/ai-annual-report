@@ -1,0 +1,157 @@
+"""Command line entry: python3 -m ai_wrapped."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+import time
+from concurrent.futures import ProcessPoolExecutor, as_completed
+from datetime import datetime
+from pathlib import Path
+
+from .adapters import load_adapters
+from .runner import block_network as _block_network, run_adapter as _run_adapter
+from .render import render_html, strip_sensitive
+from .demo import demo_sessions
+from .export import render_pngs
+from .icons import icons_for
+from .stats import build_report
+
+
+def _scan(args, adapters, labels):
+    say = (lambda *a, **k: None) if args.brief else print
+    say(f"AI Wrapped {args.year} · 本地只读扫描，网络已禁用，只取时间、模型、用量和标题\n")
+    sessions = []
+    detected = []
+    t0 = time.time()
+    with ProcessPoolExecutor(max_workers=min(8, os.cpu_count() or 4), initializer=_block_network) as pool:
+        futures = {pool.submit(_run_adapter, a.NAME): a.NAME for a in adapters}
+        results = {}
+        for fut in as_completed(futures):
+            name = futures[fut]
+            try:
+                results[name] = fut.result()
+            except Exception as e:
+                results[name] = ("error", [], f"{type(e).__name__}", 0.0)
+    for a in adapters:
+        status, got, err, dt = results[a.NAME]
+        label = labels[a.NAME]
+        if status == "absent":
+            say(f"  ·  {label:<22} 未检测到本地记录，跳过")
+            continue
+        if status == "error" and not got:
+            print(f"  !  {label:<22} 读取失败：{err}"[:120])
+            continue
+        in_year = sum(1 for s in got if any(e.ts.year == args.year for e in s.events))
+        if in_year:
+            detected.append(a.NAME)
+        sessions.extend(got)
+        warn = f"  （部分读取中断：{err}）"[:60] if err else ""
+        if err:
+            print(f"  !  {label} 部分读取中断：{err}"[:120])
+        say(f"  ✓  {label:<22} {len(got):>6} 个会话（{args.year} 年 {in_year} 个）  {dt:.1f}s{warn}")
+    say(f"\n扫描用时 {time.time() - t0:.1f}s")
+    args._scan_secs = time.time() - t0
+
+    return sessions, detected
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Collect every installed harness, aggregate one year and write the HTML report."""
+    ap = argparse.ArgumentParser(prog="python3 -m ai_wrapped", description="本地生成 AI 年度报告（不联网，只读）")
+    ap.add_argument("--year", type=int, default=datetime.now().year, help="统计年份，默认今年")
+    ap.add_argument("--out", type=Path, default=None, help="输出 HTML 路径（不带 --share 时），默认 ~/AI-Wrapped/<年份>/ai-wrapped-<年份>.html")
+    ap.add_argument("--only", default="", help="只跑指定 harness，逗号分隔，如 claude-code,codex")
+    ap.add_argument("--skip", default="", help="跳过指定 harness，逗号分隔")
+    ap.add_argument("--strict", action="store_true", help="严格脱敏：HTML 里完全不写入项目名和非通用关键词")
+    ap.add_argument("--json", type=Path, default=None, help="同时导出汇总 JSON（只含汇总指标）")
+    ap.add_argument("--include-cloud", action="store_true", help="把云端同步回本机的全部历史（如 Grok Bot）都算进来；默认只算本机开始有记录之后的部分")
+    ap.add_argument("--no-icons", action="store_true", help="不在页面里放 AI 软件的图标")
+    ap.add_argument("--share", action="store_true", help="生成可直接分享的一整套素材：严格脱敏 HTML、总结卡、长图、九宫格 PNG")
+    ap.add_argument("--out-dir", type=Path, default=None, help="输出目录，默认 ~/AI-Wrapped/<年份>（示例数据为 ~/AI-Wrapped/demo）")
+    ap.add_argument("--demo", action="store_true", help="用内置示例数据生成（不读本机任何记录），用于预览和截图")
+    ap.add_argument("--brief", action="store_true", help="精简输出：只打印几行结果摘要，适合 agent 调用")
+    ap.add_argument("--list", action="store_true", help="只列出支持的 harness 和检测结果")
+    args = ap.parse_args(argv)
+
+    _block_network()
+    only = {s.strip() for s in args.only.split(",") if s.strip()}
+    skip = {s.strip() for s in args.skip.split(",") if s.strip()}
+    adapters = [a for a in load_adapters() if (not only or a.NAME in only) and a.NAME not in skip]
+    labels = {a.NAME: getattr(a, "LABEL", a.NAME) for a in load_adapters()}
+
+    if args.list:
+        for a in adapters:
+            try:
+                ok = a.detect()
+            except Exception:
+                ok = False
+            print(f"{'✓' if ok else '·'} {a.NAME:<18} {getattr(a, 'LABEL', '')}  {', '.join(getattr(a, 'PATHS', []))}")
+        return 0
+
+    if args.demo:
+        if not args.brief:
+            print(f"AI Wrapped {args.year} · 示例数据模式，不读取本机任何记录\n")
+        sessions = demo_sessions(args.year)
+        detected = sorted({s.harness for s in sessions})
+    else:
+        sessions, detected = _scan(args, adapters, labels)
+
+    report = build_report(sessions, args.year, labels, detected, include_cloud=args.include_cloud)
+    sc = report["scope"]
+    say = (lambda *a, **k: None) if args.brief else print
+    if sc["cloud_trimmed_days"]:
+        say(f"本机口径：从 {sc['local_start']} 起统计，{'、'.join(sc['cloud_harnesses'])} 云端同步的更早 {sc['cloud_trimmed_days']} 天历史未计入（加 --include-cloud 可计入）")
+    report["icons"] = {} if args.no_icons else icons_for([h["id"] for h in report["harnesses"]])
+    out_dir = args.out_dir or (Path.home() / "AI-Wrapped" / ("demo" if args.demo else str(args.year)))
+    t = report["totals"]
+    say(f"\n{args.year} 年：{t['sessions']} 个会话 · {t['user_messages']} 条提问 · {t['tokens']:,} token · 估算 ${t['cost_usd']:,}")
+    say(f"年度人格：{report['persona']['title']}\n")
+    if args.json:
+        args.json.parent.mkdir(parents=True, exist_ok=True)
+        args.json.write_text(json.dumps({k: v for k, v in report.items() if k != "icons"}, ensure_ascii=False, indent=2), encoding="utf-8")
+    pngs = []
+    out = None
+    if args.share:
+        private = render_html(report, out_dir / f"仅自己看-ai-wrapped-{args.year}.html")
+        public = render_html(strip_sensitive(report), out_dir / f"分享用-ai-wrapped-{args.year}.html")
+        say(f"仅自己看（含原始标题，可切换脱敏）：{private.resolve()}")
+        say(f"分享用（严格脱敏，可直接发给别人）：{public.resolve()}")
+        say("正在用本机浏览器离线渲染分享图……")
+        from .export import find_browser
+        pngs = render_pngs(public, out_dir)
+        if pngs:
+            say(f"分享图 {len(pngs)} 张：{out_dir.resolve()}")
+            for p in pngs:
+                say(f"  {p.relative_to(out_dir)}")
+        elif find_browser():
+            print("浏览器渲染没有成功，跳过 PNG。打开「分享用」HTML，点右下角「导出分享图」也能保存图片。")
+        else:
+            print("没找到 Chrome / Edge / Chromium，跳过 PNG。打开「分享用」HTML，点右下角「导出分享图」也能保存图片。")
+    else:
+        if args.strict:
+            report = strip_sensitive(report)
+        out = args.out or out_dir / f"ai-wrapped-{args.year}.html"
+        render_html(report, out)
+        say(f"已生成：{out.resolve()}")
+    if args.brief:
+        top_h = report["harnesses"][0]["name"] if report["harnesses"] else "—"
+        top_m = report["models"][0]["name"] if report["models"] else "—"
+        night = report.get("latest_night") or {}
+        print(f"AI Wrapped {args.year}{'（示例数据）' if args.demo else ''}：读到 {len(report['detected'])} 个 AI 软件")
+        print(f"年度人格：{report['persona']['title']}；年度 AI：{top_h}；本命模型：{top_m}")
+        print(f"会话 {t['sessions']} · 提问 {t['user_messages']} · token {t['tokens']:,} · 按 API 价估算 ${t['cost_usd']:,} · 活跃 {t['active_days']} 天 · 最晚 {night.get('time', '—')}")
+        if args.share:
+            imgs = "总结卡.png、九宫格/01-09.png、长图.jpg" if pngs else "（未生成 PNG：没有可用的 Chrome/Edge/Chromium，可在 HTML 里点「导出分享图」）"
+            print(f"输出目录：{out_dir.resolve()}")
+            print(f"  分享图：{imgs}")
+            print(f"  分享用-ai-wrapped-{args.year}.html（严格脱敏，可外发）；仅自己看-ai-wrapped-{args.year}.html（勿外发）")
+        else:
+            print(f"输出：{out.resolve()}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

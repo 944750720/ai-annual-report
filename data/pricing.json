@@ -1,0 +1,280 @@
+{
+  "_note": "USD per 1M tokens. Public list prices used only for rough local estimates. match is a regex tested against the lowercased model id; first match wins. cache_write/cache_read default to 1.25x/0.1x input when omitted.",
+  "_updated": "2026-12-17",
+  "models": [
+    {
+      "match": "fable-5-2|mythos-5-2",
+      "label": "Claude Fable 5.2",
+      "input": 8,
+      "output": 40,
+      "cache_read": 0.2,
+      "cache_write": 10
+    },
+    {
+      "match": "fable-5|mythos-5",
+      "label": "Claude Fable 5",
+      "input": 10,
+      "output": 50
+    },
+    {
+      "match": "opus-5-5|opus-5\\.5",
+      "label": "Claude Opus 5.5",
+      "input": 4,
+      "output": 20,
+      "cache_read": 0.2,
+      "cache_write": 5
+    },
+    {
+      "match": "opus-5",
+      "label": "Claude Opus 5",
+      "input": 5,
+      "output": 25
+    },
+    {
+      "match": "opus-4-[5-9]|opus-4\\.[5-9]",
+      "label": "Claude Opus 4.5+",
+      "input": 5,
+      "output": 25
+    },
+    {
+      "match": "opus",
+      "label": "Claude Opus 4/4.1",
+      "input": 15,
+      "output": 75
+    },
+    {
+      "match": "sonnet-5",
+      "label": "Claude Sonnet 5",
+      "input": 2,
+      "output": 10,
+      "cache_read": 0.1,
+      "cache_write": 2.5
+    },
+    {
+      "match": "sonnet",
+      "label": "Claude Sonnet 4.x",
+      "input": 3,
+      "output": 15
+    },
+    {
+      "match": "haiku-5",
+      "label": "Claude Haiku 5.5",
+      "input": 0.1,
+      "output": 0.5
+    },
+    {
+      "match": "haiku-4|haiku-4\\.5",
+      "label": "Claude Haiku 4.5",
+      "input": 1,
+      "output": 5
+    },
+    {
+      "match": "haiku",
+      "label": "Claude Haiku 3.5",
+      "input": 0.8,
+      "output": 4
+    },
+    {
+      "match": "^claude",
+      "label": "Claude (其他)",
+      "input": 3,
+      "output": 15
+    },
+    {
+      "match": "gpt-5(\\.\\d)?-?codex-mini|gpt-5(\\.\\d)?-mini",
+      "label": "GPT-5 mini",
+      "input": 0.25,
+      "output": 2,
+      "cache_read": 0.025
+    },
+    {
+      "match": "gpt-5(\\.\\d)?-nano",
+      "label": "GPT-5 nano",
+      "input": 0.05,
+      "output": 0.4,
+      "cache_read": 0.005
+    },
+    {
+      "match": "gpt-6",
+      "label": "GPT-6（无公开价，按 GPT-5.2 估）",
+      "input": 1.75,
+      "output": 14,
+      "cache_read": 0.175,
+      "cache_write": 1.75
+    },
+    {
+      "match": "gpt-5\\.[2-9]",
+      "label": "GPT-5.2+",
+      "input": 1.75,
+      "output": 14,
+      "cache_read": 0.175,
+      "cache_write": 1.75
+    },
+    {
+      "match": "gpt-5",
+      "label": "GPT-5 / Codex",
+      "input": 1.25,
+      "output": 10,
+      "cache_read": 0.125,
+      "cache_write": 1.25
+    },
+    {
+      "match": "gpt-4\\.1-mini",
+      "label": "GPT-4.1 mini",
+      "input": 0.4,
+      "output": 1.6,
+      "cache_read": 0.1
+    },
+    {
+      "match": "gpt-4\\.1",
+      "label": "GPT-4.1",
+      "input": 2,
+      "output": 8,
+      "cache_read": 0.5
+    },
+    {
+      "match": "gpt-4o-mini",
+      "label": "GPT-4o mini",
+      "input": 0.15,
+      "output": 0.6,
+      "cache_read": 0.075
+    },
+    {
+      "match": "gpt-4o",
+      "label": "GPT-4o",
+      "input": 2.5,
+      "output": 10,
+      "cache_read": 1.25
+    },
+    {
+      "match": "o4-mini|o3-mini",
+      "label": "o4-mini",
+      "input": 1.1,
+      "output": 4.4,
+      "cache_read": 0.275
+    },
+    {
+      "match": "^o3|/o3",
+      "label": "o3",
+      "input": 2,
+      "output": 8,
+      "cache_read": 0.5
+    },
+    {
+      "match": "gemini-3.*flash",
+      "label": "Gemini 3 Flash",
+      "input": 0.5,
+      "output": 3,
+      "cache_read": 0.05
+    },
+    {
+      "match": "gemini-3",
+      "label": "Gemini 3 Pro",
+      "input": 2,
+      "output": 12,
+      "cache_read": 0.2
+    },
+    {
+      "match": "gemini-2\\.5-flash-lite",
+      "label": "Gemini 2.5 Flash-Lite",
+      "input": 0.1,
+      "output": 0.4,
+      "cache_read": 0.01
+    },
+    {
+      "match": "gemini-2\\.5-flash|gemini.*flash",
+      "label": "Gemini 2.5 Flash",
+      "input": 0.3,
+      "output": 2.5,
+      "cache_read": 0.03
+    },
+    {
+      "match": "gemini",
+      "label": "Gemini 2.5 Pro",
+      "input": 1.25,
+      "output": 10,
+      "cache_read": 0.125
+    },
+    {
+      "match": "grok-code",
+      "label": "Grok Code Fast",
+      "input": 0.2,
+      "output": 1.5,
+      "cache_read": 0.02
+    },
+    {
+      "match": "grok-4.*fast",
+      "label": "Grok 4 Fast",
+      "input": 0.2,
+      "output": 0.5,
+      "cache_read": 0.05
+    },
+    {
+      "match": "grok",
+      "label": "Grok 4",
+      "input": 3,
+      "output": 15,
+      "cache_read": 0.75
+    },
+    {
+      "match": "deepseek.*(reasoner|r1)",
+      "label": "DeepSeek Reasoner",
+      "input": 0.28,
+      "output": 0.42,
+      "cache_read": 0.028
+    },
+    {
+      "match": "deepseek",
+      "label": "DeepSeek V3.x",
+      "input": 0.28,
+      "output": 0.42,
+      "cache_read": 0.028
+    },
+    {
+      "match": "qwen3-coder|qwen.*coder",
+      "label": "Qwen3 Coder",
+      "input": 1,
+      "output": 5,
+      "cache_read": 0.1
+    },
+    {
+      "match": "qwen",
+      "label": "Qwen",
+      "input": 0.4,
+      "output": 1.2
+    },
+    {
+      "match": "kimi|moonshot",
+      "label": "Kimi K2",
+      "input": 0.6,
+      "output": 2.5,
+      "cache_read": 0.15
+    },
+    {
+      "match": "glm",
+      "label": "GLM",
+      "input": 0.6,
+      "output": 2.2,
+      "cache_read": 0.11
+    },
+    {
+      "match": "minimax",
+      "label": "MiniMax",
+      "input": 0.3,
+      "output": 1.2
+    },
+    {
+      "match": "composer",
+      "label": "Cursor Composer",
+      "input": 1.25,
+      "output": 10,
+      "cache_read": 0.125
+    },
+    {
+      "match": "swe-1|cascade",
+      "label": "Windsurf SWE",
+      "input": 0.5,
+      "output": 2
+    }
+  ]
+}
