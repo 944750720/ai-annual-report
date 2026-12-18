@@ -58,6 +58,14 @@ git clone https://github.com/944750720/ai-annual-report && python3 ai-annual-rep
 | `--no-icons` | 不使用各家 App 图标 |
 | `--html-only` | 只出脱敏 HTML，不渲染图片 |
 
+## 支持的软件
+
+- **真机验证**：Claude Code, Codex, Cursor, Copilot CLI, Grok, Antigravity
+- **按源码/文档实现**：Aider, Amp, Ante, Augment Code, Autohand Code, ChatGPT Desktop, Cline, CodeBuddy, Codebuff, Command Code, Continue, Crush, DeepSeek Harness, Devin CLI, Factory Droid, Gemini CLI, Goose, Hermes Agent, jcode, Kilo Code, Kimi CLI, Kiro, MiMo Code, MiniMax Code, Mistral Vibe, Oh My Pi, OpenClaude, OpenClaw, OpenCode, Pi, prime-agent, Qoder, Qwen Code, Reasonix, Roo Code, Rovo Dev CLI, Trae, VS Code Copilot Chat, Windsurf, ZCode, Zed Agent
+- **只登记、不计数**：Claude 桌面端（普通聊天不存本地，Code 标签页已算进 Claude Code）、Orca（它启动的 agent 各自计数）、Muse Code（本地格式未公开）
+
+没装的软件自动跳过。`python3 -m ai_annual_report --list` 可查看各自的数据路径和本机检测结果，调研笔记在 `research/`。
+
 ## 隐私
 
 - 全程离线：程序禁用了网络，页面的 CSP 也禁止任何请求。

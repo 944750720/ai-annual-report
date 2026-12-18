@@ -58,6 +58,14 @@ Written to `~/AI-Annual-Report/<year>/` by default:
 | `--no-icons` | Don't use the apps' icons |
 | `--html-only` | Redacted HTML only, no images |
 
+## Supported tools
+
+- **Verified on real data**: Claude Code, Codex, Cursor, Copilot CLI, Grok, Antigravity
+- **Implemented from source/docs**: Aider, Amp, Ante, Augment Code, Autohand Code, ChatGPT Desktop, Cline, CodeBuddy, Codebuff, Command Code, Continue, Crush, DeepSeek Harness, Devin CLI, Factory Droid, Gemini CLI, Goose, Hermes Agent, jcode, Kilo Code, Kimi CLI, Kiro, MiMo Code, MiniMax Code, Mistral Vibe, Oh My Pi, OpenClaude, OpenClaw, OpenCode, Pi, prime-agent, Qoder, Qwen Code, Reasonix, Roo Code, Rovo Dev CLI, Trae, VS Code Copilot Chat, Windsurf, ZCode, Zed Agent
+- **Registered, not counted**: Claude Desktop (regular chats aren't stored locally; the Code tab is counted under Claude Code), Orca (the agents it launches are counted themselves), Muse Code (no public local format)
+
+Tools that aren't installed are skipped. `python3 -m ai_annual_report --list` shows each data path and what was detected; research notes are in `research/`.
+
 ## Privacy
 
 - Fully offline: networking is disabled in the process, and the page's CSP blocks every request.

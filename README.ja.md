@@ -58,6 +58,14 @@ git clone https://github.com/944750720/ai-annual-report && python3 ai-annual-rep
 | `--no-icons` | 各アプリのアイコンを使わない |
 | `--html-only` | マスキング済み HTML のみ、画像は作らない |
 
+## 対応ツール
+
+- **実機で検証済み**：Claude Code, Codex, Cursor, Copilot CLI, Grok, Antigravity
+- **ソース／ドキュメントに基づく実装**：Aider, Amp, Ante, Augment Code, Autohand Code, ChatGPT Desktop, Cline, CodeBuddy, Codebuff, Command Code, Continue, Crush, DeepSeek Harness, Devin CLI, Factory Droid, Gemini CLI, Goose, Hermes Agent, jcode, Kilo Code, Kimi CLI, Kiro, MiMo Code, MiniMax Code, Mistral Vibe, Oh My Pi, OpenClaude, OpenClaw, OpenCode, Pi, prime-agent, Qoder, Qwen Code, Reasonix, Roo Code, Rovo Dev CLI, Trae, VS Code Copilot Chat, Windsurf, ZCode, Zed Agent
+- **登録のみ（集計なし）**：Claude デスクトップ（通常チャットはローカルに保存されず、Code タブは Claude Code で集計）、Orca（起動したエージェント側で集計）、Muse Code（ローカル形式が非公開）
+
+未インストールのツールは自動でスキップ。`python3 -m ai_annual_report --list` でデータパスと検出結果を確認できます。調査メモは `research/` にあります。
+
 ## プライバシー
 
 - 完全オフライン：ネットワークを無効化し、ページの CSP もすべての通信を禁止。
