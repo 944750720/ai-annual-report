@@ -97,6 +97,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--open", action="store_true", help="生成后用系统文件管理器打开输出目录")
     ap.add_argument("--brief", action="store_true", help="精简输出：只打印几行结果摘要，适合 agent 调用")
     ap.add_argument("--list", action="store_true", help="只列出支持的 harness 和检测结果")
+    ap.add_argument("--print-prompt", action="store_true", help="只打印给 AI 写文案用的提示（只含汇总数字）然后退出，供 agent 自己写文案")
+    ap.add_argument("--copy", type=Path, default=None, help="使用 agent 按 --print-prompt 写好的文案 JSON 文件")
+    ap.add_argument("--copy-by", default="AI", help="配合 --copy：页面上署名的写文案的 AI")
+    ap.add_argument("--ai", default=None, choices=["claude", "codex", "gemini"], help="让本机已登录的 AI 命令行按汇总数字写文案（会把汇总数字发给该 AI）；默认不联网，用内置文案")
     args = ap.parse_args(argv)
 
     _block_network()
@@ -128,6 +132,19 @@ def main(argv: list[str] | None = None) -> int:
     if sc["cloud_trimmed_days"]:
         say(f"本机口径：从 {sc['local_start']} 起统计，{'、'.join(sc['cloud_harnesses'])} 云端同步的更早 {sc['cloud_trimmed_days']} 天历史未计入（加 --include-cloud 可计入）")
     report["lang"] = _system_lang() if args.lang == "auto" else args.lang
+    if args.print_prompt:
+        from .writer import prompt_for
+        print(prompt_for(report))
+        return 0
+    if args.copy:
+        from .writer import load_copy
+        by = load_copy(report, args.copy.read_text(encoding="utf-8"), args.copy_by)
+        say(f"文案由 {by} 撰写" if by else "文案 JSON 无法解析，改用内置文案")
+    elif args.ai:
+        from .writer import write_copy
+        say(f"正在让本机 {args.ai} 根据汇总数字写文案（只发送统计数字，不含标题和对话）……")
+        by = write_copy(report, args.ai)
+        say(f"文案由 {by} 撰写" if by else "没有可用的 AI 命令行或调用失败，改用内置文案")
     report["icons"] = {} if args.no_icons else icons_for([h["id"] for h in report["harnesses"]])
     out_dir = args.out_dir or (Path.home() / "AI-Annual-Report" / ("demo" if args.demo else str(args.year)))
     t = report["totals"]
@@ -174,6 +191,7 @@ def main(argv: list[str] | None = None) -> int:
         top_m = report["models"][0]["name"] if report["models"] else "—"
         night = report.get("latest_night") or {}
         print(f"AI Annual Report {args.year}{'（示例数据）' if args.demo else ''}：读到 {len(report['detected'])} 个 AI 软件")
+        print(f"文案：{report.get('ai_by') or '内置模板（离线）'}")
         print(f"年度人格：{report['persona']['i18n'][report['lang']]['title']}；年度 AI：{top_h}；本命模型：{top_m}")
         print(f"会话 {t['sessions']} · 提问 {t['user_messages']} · token {t['tokens']:,} · 按 API 价估算 ${t['cost_usd']:,} · 活跃 {t['active_days']} 天 · 最晚 {night.get('time', '—')}")
         if args.share:

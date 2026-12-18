@@ -185,6 +185,7 @@ const BRAND_OF = {"claude-code": "claude", "claude-desktop": "claude", "openclau
   "gemini-cli": "gemini", "antigravity": "gemini", "qwen-code": "gemini", "kimi-cli": "gemini",
   "grok": "grok", "factory-droid": "grok", "pi-agent": "grok", "deepseek": "copilot",
   "copilot-cli": "copilot", "vscode-copilot": "copilot", "cline": "copilot", "roo-code": "copilot", "kilo-code": "copilot", "continue": "copilot"};
+const AI_BY = R.ai_by || "";
 const TOP = (R.harnesses && R.harnesses[0]) || null;
 const ICONS = R.icons || {};
 const TOP_ICON = TOP ? ICONS[TOP.id] : null;
@@ -281,9 +282,9 @@ const TOOL = {
   en: {shell: "Terminal", edit: "Code edits", write: "File writes", read: "File reads", search: "Code search", web: "Web search", fetch: "Web fetch", agent: "Subagents", plan: "Planning", mcp: "MCP tools", other: "Other tools"}
 };
 const UI = {
-  zh: {redOn: "已脱敏", redOff: "未脱敏", strict: "严格脱敏", exp: "导出分享图", expTitle: "导出分享图", expTip: "图片在你的浏览器里绘制，不会上传。手机上长按图片保存，电脑上右键图片另存为，或点「复制图片」。", sum: "总结卡", cur: "当前这页", long: "长图", save: "保存图片", saved: "已保存", copy: "复制图片", copied: "已复制", copyFail: "复制被拦截，请长按或右键保存", dl: "下载图片", close: "关闭", foot: "本地生成 · 不上传任何数据", lang: "中"},
-  ja: {redOn: "マスク中", redOff: "マスク解除", strict: "厳格マスク", exp: "シェア画像", expTitle: "シェア画像を書き出す", expTip: "画像はこのブラウザ内で描画され、アップロードされません。スマホは長押し、PC は右クリックで保存、または「コピー」。", sum: "サマリー", cur: "このページ", long: "縦長画像", save: "保存", saved: "保存しました", copy: "コピー", copied: "コピーしました", copyFail: "コピーできませんでした。長押しか右クリックで保存してください", dl: "ダウンロード", close: "閉じる", foot: "ローカル生成 · データ送信なし", lang: "日"},
-  en: {redOn: "Redacted", redOff: "Unredacted", strict: "Strict", exp: "Share image", expTitle: "Export share image", expTip: "Images are drawn in your browser and never uploaded. Long-press on mobile or right-click on desktop to save, or tap Copy.", sum: "Summary", cur: "This card", long: "Long image", save: "Save image", saved: "Saved", copy: "Copy image", copied: "Copied", copyFail: "Copy blocked. Long-press or right-click to save", dl: "Download", close: "Close", foot: "Made locally · nothing uploaded", lang: "EN"}
+  zh: {redOn: "已脱敏", redOff: "未脱敏", strict: "严格脱敏", exp: "导出分享图", expTitle: "导出分享图", expTip: "图片在你的浏览器里绘制，不会上传。手机上长按图片保存，电脑上右键图片另存为，或点「复制图片」。", sum: "总结卡", cur: "当前这页", long: "长图", save: "保存图片", saved: "已保存", copy: "复制图片", copied: "已复制", copyFail: "复制被拦截，请长按或右键保存", dl: "下载图片", close: "关闭", foot: AI_BY ? "本地统计 · 原始记录不出电脑" : "本地生成 · 不上传任何数据", lang: "中"},
+  ja: {redOn: "マスク中", redOff: "マスク解除", strict: "厳格マスク", exp: "シェア画像", expTitle: "シェア画像を書き出す", expTip: "画像はこのブラウザ内で描画され、アップロードされません。スマホは長押し、PC は右クリックで保存、または「コピー」。", sum: "サマリー", cur: "このページ", long: "縦長画像", save: "保存", saved: "保存しました", copy: "コピー", copied: "コピーしました", copyFail: "コピーできませんでした。長押しか右クリックで保存してください", dl: "ダウンロード", close: "閉じる", foot: AI_BY ? "ローカル集計 · 元の記録は送信なし" : "ローカル生成 · データ送信なし", lang: "日"},
+  en: {redOn: "Redacted", redOff: "Unredacted", strict: "Strict", exp: "Share image", expTitle: "Export share image", expTip: "Images are drawn in your browser and never uploaded. Long-press on mobile or right-click on desktop to save, or tap Copy.", sum: "Summary", cur: "This card", long: "Long image", save: "Save image", saved: "Saved", copy: "Copy image", copied: "Copied", copyFail: "Copy blocked. Long-press or right-click to save", dl: "Download", close: "Close", foot: AI_BY ? "Stats made locally · raw records never leave" : "Made locally · nothing uploaded", lang: "EN"}
 };
 const T = () => UI[LANG];
 const P_ = () => (R.persona.i18n && R.persona.i18n[LANG]) || R.persona;
@@ -294,7 +295,7 @@ function nightWhat() {
 }
 const CARD = {
   zh: {
-    cover: (Y, top, n) => ["AI 年度报告 · " + Y, "这一年，[[你和 AI]] 的故事", top ? "你的年度 AI：[[" + top + "]]" : "", "读取了本机 " + n + " 个 AI 软件的记录 · 全程离线，数据不出电脑", "上滑开启 ↑"],
+    cover: (Y, top, n) => ["AI 年度报告 · " + Y, "这一年，[[你和 AI]] 的故事", top ? "你的年度 AI：[[" + top + "]]" : "", "读取了本机 " + n + " 个 AI 软件的记录 · " + (AI_BY ? "原始记录不出电脑，文案由 " + AI_BY + " 根据汇总数字撰写" : "全程离线，数据不出电脑"), "上滑开启 ↑"],
     empty: Y => ["空空如也", Y + " 年没有找到任何 AI 对话记录", "换个年份试试：--year " + (Y - 1)],
     first: (h, local) => ["故事的开始", "你在 [[" + h + "]] 里，" + (local ? "开始了在这台电脑上的第一次对话" : "开始了今年第一次对话")],
     firstStats: ["天", "和 AI 说话的日子", "最长连续打卡", "一起度过的时间"],
@@ -323,10 +324,10 @@ const CARD = {
     persona: "你的年度 AI 人格",
     summary: Y => [Y + " · 我的 AI 年度报告", "个会话", "按 API 价估算", "天", "和 AI 在一起", "本命模型", "主场软件"],
     sumLine: (n, m, h) => "最晚 " + n + " · 巅峰 [[" + m + "]] · 最活跃 [[" + h + " 点]]",
-    sumNote: "AI 年度报告 · 本地生成，不上传任何数据"
+    sumNote: AI_BY ? "AI 年度报告 · 本地统计，文案由 " + AI_BY + " 撰写" : "AI 年度报告 · 本地生成，不上传任何数据"
   },
   ja: {
-    cover: (Y, top, n) => ["AI 年間レポート · " + Y, "この一年、[[あなたと AI]] の物語", top ? "今年の AI：[[" + top + "]]" : "", "この PC の AI ツール " + n + " 個の記録を読み込み · 完全オフライン、データは外に出ません", "上にスワイプ ↑"],
+    cover: (Y, top, n) => ["AI 年間レポート · " + Y, "この一年、[[あなたと AI]] の物語", top ? "今年の AI：[[" + top + "]]" : "", "この PC の AI ツール " + n + " 個の記録を読み込み · " + (AI_BY ? "元の記録は外に出ず、文章は " + AI_BY + " が集計値だけを見て執筆" : "完全オフライン、データは外に出ません"), "上にスワイプ ↑"],
     empty: Y => ["からっぽ", Y + " 年の AI 会話記録は見つかりませんでした", "別の年で試す：--year " + (Y - 1)],
     first: (h, local) => ["物語のはじまり", "[[" + h + "]] で、" + (local ? "この PC での最初の会話が始まった" : "今年最初の会話が始まった")],
     firstStats: ["日", "AI と話した日数", "最長連続記録", "一緒に過ごした時間"],
@@ -355,10 +356,10 @@ const CARD = {
     persona: "あなたの AI パーソナリティ",
     summary: Y => [Y + " · わたしの AI 年間レポート", "会話", "API 価格換算", "日", "AI と過ごした日", "推しモデル", "ホームツール"],
     sumLine: (n, m, h) => "最遅 " + n + " · ピーク [[" + m + "]] · 最活発 [[" + h + " 時]]",
-    sumNote: "AI 年間レポート · ローカル生成、データ送信なし"
+    sumNote: AI_BY ? "AI 年間レポート · ローカル集計、文章は " + AI_BY : "AI 年間レポート · ローカル生成、データ送信なし"
   },
   en: {
-    cover: (Y, top, n) => ["AI Annual Report · " + Y, "Your year with [[AI]]", top ? "Your AI of the year: [[" + top + "]]" : "", "Read local records from " + n + " AI tools · fully offline, nothing leaves your computer", "Swipe up ↑"],
+    cover: (Y, top, n) => ["AI Annual Report · " + Y, "Your year with [[AI]]", top ? "Your AI of the year: [[" + top + "]]" : "", "Read local records from " + n + " AI tools · " + (AI_BY ? "raw records stay on your computer; copy written by " + AI_BY + " from the totals only" : "fully offline, nothing leaves your computer"), "Swipe up ↑"],
     empty: Y => ["Nothing here", "No AI conversations found for " + Y, "Try another year: --year " + (Y - 1)],
     first: (h, local) => ["Where it started", "Your first conversation " + (local ? "on this computer" : "this year") + " was in [[" + h + "]]"],
     firstStats: [" days", "Days talking to AI", "Longest streak", "Time together"],
@@ -387,7 +388,7 @@ const CARD = {
     persona: "Your AI persona",
     summary: Y => ["My AI year · " + Y, "sessions", "at API prices", " days", "with AI", "Model of the year", "Home base"],
     sumLine: (n, m, h) => "Latest " + n + " · Peak [[" + m + "]] · Busiest hour [[" + h + ":00]]",
-    sumNote: "AI Annual Report · made locally, nothing uploaded"
+    sumNote: AI_BY ? "AI Annual Report · stats made locally, copy by " + AI_BY : "AI Annual Report · made locally, nothing uploaded"
   }
 };
 function buildCards() {

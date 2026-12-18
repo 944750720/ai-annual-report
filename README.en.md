@@ -11,27 +11,29 @@ A Spotify-Wrapped-style year in review for your AI tools. One command reads the 
   <tr><td><img src="docs/en/04.jpg" width="100%"></td><td><img src="docs/en/05.jpg" width="100%"></td><td><img src="docs/en/06.jpg" width="100%"></td></tr>
   <tr><td><img src="docs/en/07.jpg" width="100%"></td><td><img src="docs/en/08.jpg" width="100%"></td><td><img src="docs/en/09.jpg" width="100%"></td></tr>
 </table>
-<p align="center"><sub>Images use the <code>--demo</code> sample data.</sub></p>
+<p align="center"><sub>Images use the <code>--demo</code> sample data, with copy written by Claude.</sub></p>
 
 ## Quick start
 
 Requires Python 3.10+, no dependencies. Images are rendered with your local Chrome / Edge / Chromium.
 
-**Run without installing** (pure local stats: no AI is called and no agent is needed):
-
-```bash
-npx github:944750720/ai-annual-report
-```
-
-Add `--demo` to try it with sample data.
-
-**Install as an Agent Skill**, then ask your agent for "my AI annual report":
+### Option 1: install as an Agent Skill (recommended)
 
 ```bash
 npx skills add 944750720/ai-annual-report -g -a claude-code
 ```
 
-**Clone and run**:
+Then ask your agent for "my AI annual report". The stats are computed locally and the agent only sees the totals, then writes your persona and the copy on every card, so each report reads differently and is far more fun than the built-in copy.
+
+### Option 2: run without installing
+
+```bash
+npx github:944750720/ai-annual-report
+```
+
+Fully offline: no AI is called and the built-in copy is used. Add `--demo` to try it with sample data.
+
+### Option 3: clone and run
 
 ```bash
 git clone https://github.com/944750720/ai-annual-report && python3 ai-annual-report/scripts/run.py
@@ -57,6 +59,7 @@ Written to `~/AI-Annual-Report/<year>/` by default:
 | `--out-dir PATH` | Output directory |
 | `--no-icons` | Don't use the apps' icons |
 | `--html-only` | Redacted HTML only, no images |
+| `--ai claude` / `codex` / `gemini` | Want AI copy without the skill? Let that signed-in CLI write it (goes online, sends totals only) |
 
 ## Supported tools
 
@@ -68,7 +71,8 @@ Tools that aren't installed are skipped. `python3 -m ai_annual_report --list` sh
 
 ## Privacy
 
-- Fully offline: networking is disabled in the process, and the page's CSP blocks every request.
+- Stats stay local: networking is disabled in the process, and the page's CSP blocks every request.
+- The AI writer only sees totals (counts, tokens, cost, tool and model names, task categories), never session titles, project names or conversations. Without the skill and without `--ai`, it's fully offline.
 - Read-only: original records are never changed or deleted, and credential files are skipped.
 - No message bodies: only timestamps, models, tokens, tool names and session titles.
 - Project, people and company names are redacted for sharing. Costs are estimates at API list prices, not your actual bill.

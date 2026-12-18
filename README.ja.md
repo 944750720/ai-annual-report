@@ -11,27 +11,29 @@ NetEase Cloud Music の年間レポート風「AI 版」。コマンド一つで
   <tr><td><img src="docs/ja/04.jpg" width="100%"></td><td><img src="docs/ja/05.jpg" width="100%"></td><td><img src="docs/ja/06.jpg" width="100%"></td></tr>
   <tr><td><img src="docs/ja/07.jpg" width="100%"></td><td><img src="docs/ja/08.jpg" width="100%"></td><td><img src="docs/ja/09.jpg" width="100%"></td></tr>
 </table>
-<p align="center"><sub>画像は <code>--demo</code> のサンプルデータです。</sub></p>
+<p align="center"><sub>画像は <code>--demo</code> のサンプルデータで、文章は Claude が書いたものです。</sub></p>
 
 ## クイックスタート
 
 Python 3.10+ が必要です（依存パッケージなし）。画像の書き出しにはローカルの Chrome / Edge / Chromium を使います。
 
-**インストールせずに実行**（ローカルで集計するだけで、AI は呼び出しません。エージェントの指定も不要）：
-
-```bash
-npx github:944750720/ai-annual-report
-```
-
-`--demo` を付けるとサンプルデータで試せます。
-
-**Agent Skill としてインストール**し、エージェントに「AI 年間レポートを作って」と頼む：
+### 方法 1：Agent Skill としてインストール（おすすめ）
 
 ```bash
 npx skills add 944750720/ai-annual-report -g -a claude-code
 ```
 
-**クローンして実行**：
+インストール後、エージェントに「AI 年間レポートを作って」と頼むだけ。集計はローカルで行い、エージェントは集計値だけを見てパーソナリティと各カードの文章を書きます。人によって中身が変わり、内蔵の文章よりずっと面白くなります。
+
+### 方法 2：インストールせずに実行
+
+```bash
+npx github:944750720/ai-annual-report
+```
+
+完全オフラインで、AI は呼び出さず内蔵の文章を使います。`--demo` を付けるとサンプルデータで試せます。
+
+### 方法 3：クローンして実行
 
 ```bash
 git clone https://github.com/944750720/ai-annual-report && python3 ai-annual-report/scripts/run.py
@@ -57,6 +59,7 @@ git clone https://github.com/944750720/ai-annual-report && python3 ai-annual-rep
 | `--out-dir パス` | 出力先 |
 | `--no-icons` | 各アプリのアイコンを使わない |
 | `--html-only` | マスキング済み HTML のみ、画像は作らない |
+| `--ai claude` / `codex` / `gemini` | Skill なしで AI の文章がほしいとき、ログイン済みの CLI に書かせる（通信あり、送るのは集計値のみ） |
 
 ## 対応ツール
 
@@ -68,7 +71,8 @@ git clone https://github.com/944750720/ai-annual-report && python3 ai-annual-rep
 
 ## プライバシー
 
-- 完全オフライン：ネットワークを無効化し、ページの CSP もすべての通信を禁止。
+- 集計はすべてローカル：ネットワークを無効化し、ページの CSP もすべての通信を禁止。
+- AI に渡すのは集計値（回数、トークン、費用、ツール名・モデル名、タスク分類）だけで、セッションタイトル、プロジェクト名、会話は含みません。Skill を使わず `--ai` も付けなければ完全オフライン。
 - 読み取り専用：元の記録は変更・削除せず、認証情報ファイルは読みません。
 - 会話本文は読まない：時刻、モデル、トークン、ツール名、セッションタイトルのみ。
 - 共有用はプロジェクト名・人名・社名などを自動マスキング。費用は API 定価での概算で、実際の請求額ではありません。

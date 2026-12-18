@@ -11,27 +11,29 @@
   <tr><td><img src="docs/zh/04.jpg" width="100%"></td><td><img src="docs/zh/05.jpg" width="100%"></td><td><img src="docs/zh/06.jpg" width="100%"></td></tr>
   <tr><td><img src="docs/zh/07.jpg" width="100%"></td><td><img src="docs/zh/08.jpg" width="100%"></td><td><img src="docs/zh/09.jpg" width="100%"></td></tr>
 </table>
-<p align="center"><sub>以上为 <code>--demo</code> 示例数据。</sub></p>
+<p align="center"><sub>以上为 <code>--demo</code> 示例数据，文案由 Claude 撰写。</sub></p>
 
 ## 快速开始
 
 需要 Python 3.10+，不用装任何依赖。渲染图片会用到本机的 Chrome / Edge / Chromium。
 
-**不安装，直接运行**（纯本地统计，不调用任何 AI，也不用指定 agent）：
-
-```bash
-npx github:944750720/ai-annual-report
-```
-
-加 `--demo` 先用示例数据看效果。
-
-**装成 Agent Skill**，然后对 agent 说「生成我的 AI 年度报告」：
+### 方式一：装成 Agent Skill（推荐）
 
 ```bash
 npx skills add 944750720/ai-annual-report -g -a claude-code
 ```
 
-**克隆后运行**：
+装好后对 agent 说「生成我的 AI 年度报告」。统计在本机完成，agent 只拿到汇总数字，替你写人格和每张卡片的文案，每个人都不一样，比内置文案有趣得多。
+
+### 方式二：不安装，直接运行
+
+```bash
+npx github:944750720/ai-annual-report
+```
+
+完全离线，不调用任何 AI，文案用内置模板。加 `--demo` 先用示例数据看效果。
+
+### 方式三：克隆后运行
 
 ```bash
 git clone https://github.com/944750720/ai-annual-report && python3 ai-annual-report/scripts/run.py
@@ -57,6 +59,7 @@ git clone https://github.com/944750720/ai-annual-report && python3 ai-annual-rep
 | `--out-dir 路径` | 输出目录 |
 | `--no-icons` | 不使用各家 App 图标 |
 | `--html-only` | 只出脱敏 HTML，不渲染图片 |
+| `--ai claude` / `codex` / `gemini` | 不装 skill 也想要 AI 文案时，让本机已登录的这个命令行来写（会联网，只发汇总数字） |
 
 ## 支持的软件
 
@@ -68,7 +71,8 @@ git clone https://github.com/944750720/ai-annual-report && python3 ai-annual-rep
 
 ## 隐私
 
-- 全程离线：程序禁用了网络，页面的 CSP 也禁止任何请求。
+- 统计全程在本机完成：程序禁用了网络，页面的 CSP 也禁止任何请求。
+- AI 文案只拿到汇总数字（次数、token、花费、软件和模型名、任务类别），不含会话标题、项目名和对话；不用 skill 也不加 `--ai` 时完全离线。
 - 只读：不改、不删原始记录，跳过所有凭据文件。
 - 不读对话正文：只用时间、模型、token、工具名和会话标题。
 - 分享前自动脱敏项目名、人名、公司名等；花费按 API 列表价估算，不是真实账单。

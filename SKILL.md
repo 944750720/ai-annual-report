@@ -1,6 +1,6 @@
 ---
 name: ai-annual-report
-description: 生成「AI 版网易云年度报告」和朋友圈/小红书分享图：离线读取本机 50 多种 AI 编程与聊天软件的会话元数据，统计这一年用了哪些 AI 和模型、token、估算花费、任务、深夜记录和年度人格。用户提到 AI 年度报告、AI wrapped、年度总结、今年怎么用 AI 时使用。
+description: 生成「AI 版网易云年度报告」和朋友圈/小红书分享图：读取本机 50 多种 AI 编程与聊天软件的会话元数据，统计这一年用了哪些 AI 和模型、token、估算花费、任务、深夜记录和年度人格。用户提到 AI 年度报告、AI wrapped、年度总结、今年怎么用 AI 时使用。
 ---
 
 # AI 年度报告（ai-annual-report）
@@ -9,11 +9,26 @@ description: 生成「AI 版网易云年度报告」和朋友圈/小红书分享
 
 ## 运行
 
-```bash
-python3 <本 skill 目录>/scripts/run.py
-```
+文案默认由你（当前 agent）来写，分三步：
 
-脚本会在十几秒内生成全套分享素材，只打印 6 行摘要：年度人格、年度 AI、本命模型、几项关键数字和输出目录（默认 `~/AI-Annual-Report/<年份>/`）。
+1. 拿提示：
+
+   ```bash
+   python3 <本 skill 目录>/scripts/run.py --print-prompt
+   ```
+
+   它只打印一段写作要求和一份汇总数字 JSON（不含会话标题、项目名和对话）。
+
+2. 按提示写出 `{"zh": {...}, "ja": {...}, "en": {...}}` 的 JSON，存到临时目录里的一个文件。
+3. 生成报告，`--copy-by` 填你自己的名字（如 Claude、Codex）：
+
+   ```bash
+   python3 <本 skill 目录>/scripts/run.py --copy <JSON 文件> --copy-by Claude
+   ```
+
+用户要求完全离线或不想用 AI 写文案时，跳过前两步，直接运行 `python3 <本 skill 目录>/scripts/run.py`，文案用内置模板。
+
+脚本会在十几秒内生成全套分享素材，只打印几行摘要：文案作者、年度人格、年度 AI、本命模型、几项关键数字和输出目录（默认 `~/AI-Annual-Report/<年份>/`）。
 
 可加的参数，按用户需求选：
 
@@ -35,5 +50,5 @@ python3 <本 skill 目录>/scripts/run.py
 ## 规则
 
 - 未经用户明确要求，不要上传或发布任何产出。上传时只用严格脱敏的那份 HTML 和图片。
-- 不要读对话正文来补充报告。
-- 用户追问统计口径时（为什么是这个数），再去读 `README.md` 的「统计口径」一节。
+- 不要读对话正文来补充报告；写文案只用 `--print-prompt` 给出的数字，不要编造项目名或事实。
+- 用户追问统计口径时（为什么是这个数），再去读 `ai_annual_report/stats.py`、`classify.py` 和 `persona.py` 里对应的部分。

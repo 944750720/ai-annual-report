@@ -8,11 +8,11 @@ from datetime import datetime, timedelta
 from .model import Event, Session
 
 HARNESSES = [
-    ("claude-code", 0.46, ["claude-opus-4-6", "claude-sonnet-4-6", "claude-haiku-4-5"]),
-    ("codex", 0.22, ["gpt-5.2-codex", "gpt-5.1-codex-mini"]),
-    ("cursor", 0.16, ["claude-sonnet-4-6", "gpt-5.2", "composer-1"]),
-    ("gemini-cli", 0.09, ["gemini-3-pro", "gemini-2.5-flash"]),
-    ("copilot-cli", 0.07, ["gpt-5.1", "claude-sonnet-4-6"]),
+    ("claude-code", 0.46, ["claude-opus-5-5", "claude-opus-5-5", "claude-fable-5-2", "claude-sonnet-5-5", "claude-haiku-5-5"]),
+    ("codex", 0.22, ["gpt-6-codex", "gpt-6"]),
+    ("cursor", 0.16, ["claude-opus-5-5", "gpt-6", "composer-2"]),
+    ("gemini-cli", 0.09, ["gemini-3-pro", "gemini-3-flash"]),
+    ("copilot-cli", 0.07, ["gpt-6", "claude-sonnet-5-5"]),
 ]
 
 TITLES = {
