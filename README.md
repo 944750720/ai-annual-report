@@ -4,12 +4,12 @@
 
 仿网易云音乐年度报告的「AI 版」。一条命令读取本机 50 多种 AI 编程和聊天软件（Claude Code、Codex、Cursor、Gemini CLI、Copilot、Grok……）的本地记录，生成你的 AI 年度报告和能直接发朋友圈、小红书、X 的分享图。
 
-<p align="center"><img src="docs/zh/2026-summary.jpg" width="420" alt="总结卡"></p>
+<p align="center"><img src="docs/zh/poster-summary.jpg" width="420" alt="总结卡"></p>
 
 <table>
-  <tr><td><img src="docs/zh/2026-card-01.jpg" width="100%"></td><td><img src="docs/zh/2026-card-02.jpg" width="100%"></td><td><img src="docs/zh/2026-card-03.jpg" width="100%"></td></tr>
-  <tr><td><img src="docs/zh/2026-card-04.jpg" width="100%"></td><td><img src="docs/zh/2026-card-05.jpg" width="100%"></td><td><img src="docs/zh/2026-card-06.jpg" width="100%"></td></tr>
-  <tr><td><img src="docs/zh/2026-card-07.jpg" width="100%"></td><td><img src="docs/zh/2026-card-08.jpg" width="100%"></td><td><img src="docs/zh/2026-card-09.jpg" width="100%"></td></tr>
+  <tr><td><img src="docs/zh/poster-01.jpg" width="100%"></td><td><img src="docs/zh/poster-02.jpg" width="100%"></td><td><img src="docs/zh/poster-03.jpg" width="100%"></td></tr>
+  <tr><td><img src="docs/zh/poster-04.jpg" width="100%"></td><td><img src="docs/zh/poster-05.jpg" width="100%"></td><td><img src="docs/zh/poster-06.jpg" width="100%"></td></tr>
+  <tr><td><img src="docs/zh/poster-07.jpg" width="100%"></td><td><img src="docs/zh/poster-08.jpg" width="100%"></td><td><img src="docs/zh/poster-09.jpg" width="100%"></td></tr>
 </table>
 <p align="center"><sub>以上为 <code>--demo</code> 示例数据，文案由 Claude 撰写。</sub></p>
 
@@ -52,7 +52,7 @@
 用你的网页预览、canvas 或 artifact 功能，生成并运行下面这个 HTML。样式和动画都在引用的 cards.js 里，你不用写。规则：
 - 只改 window.REPORT 里的内容，其余原样保留。下面的数据只是示例，要全部换成我的；app 和最后一张卡里的 App 名换成你自己的。
 - window.REPORT 必须是标准 JSON：键和文字都用英文双引号，不加注释。
-- 字段：wm 背景水印英文，kicker 小标题，big 大字（纯数字会有滚动动画），unit 数字单位，title 为 true 时大字缩小（适合长称号），sub 补充说明，rows 榜单 [名称, 显示值, 进度条百分比]，tags 标签，grid 数据格子 [值, 说明]，quote 吐槽，cover 为 true 时显示唱片。
+- 字段：wm 卡片类型（决定画面，照抄示例），kicker 小标题，big 大字（纯数字会有滚动动画），unit 数字单位，title 为 true 时大字缩小（适合长称号），sub 补充说明，rows 榜单 [名称, 显示值, 进度条百分比]，tags 标签，grid 数据格子 [值, 说明]，quote 吐槽，cover 为 true 时显示唱片。
 - 如果你不能运行 HTML，就只用代码块输出 window.REPORT 的那段 JSON，并告诉我：复制它，粘贴到 https://944750720.github.io/ai-annual-report/ 就能看到卡片。
 
 最后在页面外单独用一句话说明数据来源和可信度，例如「基于检索到的约 120 段对话，次数为估计值」。
@@ -72,7 +72,7 @@ window.REPORT = {"lang": "zh", "year": 2026, "app": "Gemini", "cards": [
 {"wm":"2026","kicker":"我的 2026 AI 年度报告 · Gemini","big":"深夜赛博修仙者","title":true,"grid":[["486 次","一起聊天"],["写代码","最常做的事"],["03:06","最晚的一次"],["11 月","最忙的月份"],["部署","年度关键词"],["1月3日","初遇"]],"quote":"明年，也请多指教。"}
 ]};
 </script>
-<script src="https://cdn.jsdelivr.net/gh/944750720/ai-annual-report@0.2.0/docs/cards.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/944750720/ai-annual-report@0.3.0/docs/cards.js"></script>
 <script>
 if (!document.getElementById("deck")) {
   const d = JSON.stringify(window.REPORT), a = document.createElement("a"), p = document.createElement("p"), x = document.createElement("textarea");

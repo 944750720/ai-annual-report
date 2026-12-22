@@ -70,6 +70,14 @@ def _streak(days: set[date]) -> tuple[int, str, str]:
     return best, fmt(start_best), fmt(end_best)
 
 
+def _day_levels(day_user: dict[date, int], year: int) -> str:
+    """One digit per day of the year, 0 for no prompts and 1-9 on a square-root scale of the busiest day."""
+    top = max(day_user.values(), default=0)
+    start, days = date(year, 1, 1), (date(year + 1, 1, 1) - date(year, 1, 1)).days
+    counts = (day_user.get(start + timedelta(days=i), 0) for i in range(days))
+    return "".join(str(max(1, round(9 * (n / top) ** 0.5))) if n else "0" for n in counts)
+
+
 def _fmt_day(d: date) -> str:
     return d.isoformat()
 
@@ -401,6 +409,7 @@ def build_report(sessions: list[Session], year: int, harness_labels: dict[str, s
         "task_examples": task_examples,
         "tools": tool_rows,
         "hours": hours,
+        "days": _day_levels(day_user, year),
         "weekdays": weekdays,
         "peak_hour": peak_hour,
         "peak_weekday": peak_weekday,

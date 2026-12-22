@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 
 TEMPLATE = Path(__file__).resolve().parent / "template.html"
+CARDS = Path(__file__).resolve().parent / "cards.js"
 
 
 def strip_sensitive(report: dict) -> dict:
@@ -24,7 +25,8 @@ def render_html(report: dict, out: Path) -> Path:
     """Write the self-contained report page and return its path."""
     payload = json.dumps(report, ensure_ascii=False, separators=(",", ":"))
     payload = payload.replace("</", "<\\/").replace("<!--", "<\\!--")
-    html = TEMPLATE.read_text(encoding="utf-8").replace("/*__REPORT__*/null", payload)
+    html = TEMPLATE.read_text(encoding="utf-8").replace("/*__CARDS__*/", CARDS.read_text(encoding="utf-8"))
+    html = html.replace("/*__REPORT__*/null", payload)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(html, encoding="utf-8")
     return out

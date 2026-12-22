@@ -4,12 +4,12 @@
 
 A Spotify-Wrapped-style year in review for your AI tools. One command reads the local records of 50+ AI coding and chat tools on your Mac (Claude Code, Codex, Cursor, Gemini CLI, Copilot, Grok, …) and builds your AI annual report plus images ready to post.
 
-<p align="center"><img src="docs/en/2026-summary.jpg" width="420" alt="Summary card"></p>
+<p align="center"><img src="docs/en/poster-summary.jpg" width="420" alt="Summary card"></p>
 
 <table>
-  <tr><td><img src="docs/en/2026-card-01.jpg" width="100%"></td><td><img src="docs/en/2026-card-02.jpg" width="100%"></td><td><img src="docs/en/2026-card-03.jpg" width="100%"></td></tr>
-  <tr><td><img src="docs/en/2026-card-04.jpg" width="100%"></td><td><img src="docs/en/2026-card-05.jpg" width="100%"></td><td><img src="docs/en/2026-card-06.jpg" width="100%"></td></tr>
-  <tr><td><img src="docs/en/2026-card-07.jpg" width="100%"></td><td><img src="docs/en/2026-card-08.jpg" width="100%"></td><td><img src="docs/en/2026-card-09.jpg" width="100%"></td></tr>
+  <tr><td><img src="docs/en/poster-01.jpg" width="100%"></td><td><img src="docs/en/poster-02.jpg" width="100%"></td><td><img src="docs/en/poster-03.jpg" width="100%"></td></tr>
+  <tr><td><img src="docs/en/poster-04.jpg" width="100%"></td><td><img src="docs/en/poster-05.jpg" width="100%"></td><td><img src="docs/en/poster-06.jpg" width="100%"></td></tr>
+  <tr><td><img src="docs/en/poster-07.jpg" width="100%"></td><td><img src="docs/en/poster-08.jpg" width="100%"></td><td><img src="docs/en/poster-09.jpg" width="100%"></td></tr>
 </table>
 <p align="center"><sub>Images use the <code>--demo</code> sample data, with copy written by Claude.</sub></p>
 
@@ -52,7 +52,7 @@ Step 4: output
 Use your web preview, canvas or artifact feature to create and run the HTML below. The styles and animations live in the cards.js it loads, so you don't write any. Rules:
 - Change only what's inside window.REPORT and keep the rest as is. The data below is a sample; replace all of it with mine, and use your own name for app and for the app name on the last card.
 - window.REPORT must be standard JSON: straight double quotes around keys and text, no comments.
-- Fields: wm (background watermark word), kicker (small heading), big (large text; plain numbers count up), unit (unit after a number), title (true shrinks big for long titles), sub (supporting line), rows (ranking: [label, shown value, bar percent]), tags, grid (data tiles: [value, caption]), quote (the teasing line), cover (true shows the spinning record).
+- Fields: wm (card type, sets the artwork; keep as in the example), kicker (small heading), big (large text; plain numbers count up), unit (unit after a number), title (true shrinks big for long titles), sub (supporting line), rows (ranking: [label, shown value, bar percent]), tags, grid (data tiles: [value, caption]), quote (the teasing line), cover (true shows the spinning record).
 - If you can't run HTML, output only the window.REPORT JSON in a code block and tell me: copy it and paste it into https://944750720.github.io/ai-annual-report/ to see the cards.
 
 Finally, outside the page, add one sentence on where the data came from and how reliable it is, e.g. "Based on ~120 conversations found by search; counts are estimates."
@@ -72,7 +72,7 @@ window.REPORT = {"lang": "en", "year": 2026, "app": "Gemini", "cards": [
 {"wm":"2026","kicker":"My 2026 AI Year in Review · Gemini","big":"Midnight Cyber Monk","title":true,"grid":[["486","chats"],["Coding","top task"],["3:06 a.m.","latest night"],["November","busiest month"],["Deploy","word of the year"],["Jan 3","first hello"]],"quote":"See you next year."}
 ]};
 </script>
-<script src="https://cdn.jsdelivr.net/gh/944750720/ai-annual-report@0.2.0/docs/cards.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/944750720/ai-annual-report@0.3.0/docs/cards.js"></script>
 <script>
 if (!document.getElementById("deck")) {
   const d = JSON.stringify(window.REPORT), a = document.createElement("a"), p = document.createElement("p"), x = document.createElement("textarea");

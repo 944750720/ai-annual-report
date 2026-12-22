@@ -4,12 +4,12 @@
 
 NetEase Cloud Music の年間レポート風「AI 版」。コマンド一つで、Mac に入っている 50 以上の AI コーディング／チャットツール（Claude Code、Codex、Cursor、Gemini CLI、Copilot、Grok など）のローカル記録を読み、あなたの AI 年間レポートと SNS にそのまま投稿できる画像を作ります。
 
-<p align="center"><img src="docs/ja/2026-summary.jpg" width="420" alt="サマリー"></p>
+<p align="center"><img src="docs/ja/poster-summary.jpg" width="420" alt="サマリー"></p>
 
 <table>
-  <tr><td><img src="docs/ja/2026-card-01.jpg" width="100%"></td><td><img src="docs/ja/2026-card-02.jpg" width="100%"></td><td><img src="docs/ja/2026-card-03.jpg" width="100%"></td></tr>
-  <tr><td><img src="docs/ja/2026-card-04.jpg" width="100%"></td><td><img src="docs/ja/2026-card-05.jpg" width="100%"></td><td><img src="docs/ja/2026-card-06.jpg" width="100%"></td></tr>
-  <tr><td><img src="docs/ja/2026-card-07.jpg" width="100%"></td><td><img src="docs/ja/2026-card-08.jpg" width="100%"></td><td><img src="docs/ja/2026-card-09.jpg" width="100%"></td></tr>
+  <tr><td><img src="docs/ja/poster-01.jpg" width="100%"></td><td><img src="docs/ja/poster-02.jpg" width="100%"></td><td><img src="docs/ja/poster-03.jpg" width="100%"></td></tr>
+  <tr><td><img src="docs/ja/poster-04.jpg" width="100%"></td><td><img src="docs/ja/poster-05.jpg" width="100%"></td><td><img src="docs/ja/poster-06.jpg" width="100%"></td></tr>
+  <tr><td><img src="docs/ja/poster-07.jpg" width="100%"></td><td><img src="docs/ja/poster-08.jpg" width="100%"></td><td><img src="docs/ja/poster-09.jpg" width="100%"></td></tr>
 </table>
 <p align="center"><sub>画像は <code>--demo</code> のサンプルデータで、文章は Claude が書いたものです。</sub></p>
 
@@ -52,7 +52,7 @@ NetEase Cloud Music の年間レポート風に、「AI 年間レポート」を
 Web プレビュー、canvas、artifact などの機能で、下の HTML を作って実行してください。スタイルとアニメーションは読み込む cards.js に入っているので、書く必要はありません。ルール：
 - 変えるのは window.REPORT の中身だけで、ほかはそのまま残してください。下のデータは例なので、すべて私のデータに置き換えてください。app と最後のカードのアプリ名は、あなた自身の名前にしてください。
 - window.REPORT は標準の JSON にしてください。キーも文字列も半角のダブルクォートで囲み、コメントは入れないでください。
-- 項目：wm 背景の英字透かし、kicker 小見出し、big 大きな文字（数字だけならカウントアップ）、unit 数値の単位、title が true なら大きな文字を小さめに（長い称号向け）、sub 補足、rows ランキング [名前, 表示値, バーの割合]、tags タグ、grid データ枠 [値, 説明]、quote ツッコミ、cover が true ならレコードを表示。
+- 項目：wm カードの種類（絵柄が決まるので例のまま）、kicker 小見出し、big 大きな文字（数字だけならカウントアップ）、unit 数値の単位、title が true なら大きな文字を小さめに（長い称号向け）、sub 補足、rows ランキング [名前, 表示値, バーの割合]、tags タグ、grid データ枠 [値, 説明]、quote ツッコミ、cover が true ならレコードを表示。
 - HTML を実行できない場合は、window.REPORT の JSON だけをコードブロックで出力し、「これをコピーして https://944750720.github.io/ai-annual-report/ に貼り付けるとカードが見られます」と伝えてください。
 
 最後に、ページの外で 1 文だけ、データの出どころと信頼度を書いてください。例：「検索できた約 120 件の会話にもとづく。回数は推定値」。
@@ -72,7 +72,7 @@ window.REPORT = {"lang": "ja", "year": 2026, "app": "Gemini", "cards": [
 {"wm":"2026","kicker":"わたしの 2026 AI 年間レポート · Gemini","big":"深夜のサイバー修行者","title":true,"grid":[["486 回","おしゃべり"],["コード","いちばん多い用事"],["03:06","いちばん遅い時間"],["11月","いちばん忙しい月"],["デプロイ","今年のキーワード"],["1月3日","はじめまして"]],"quote":"来年も、よろしくね。"}
 ]};
 </script>
-<script src="https://cdn.jsdelivr.net/gh/944750720/ai-annual-report@0.2.0/docs/cards.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/944750720/ai-annual-report@0.3.0/docs/cards.js"></script>
 <script>
 if (!document.getElementById("deck")) {
   const d = JSON.stringify(window.REPORT), a = document.createElement("a"), p = document.createElement("p"), x = document.createElement("textarea");
