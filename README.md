@@ -15,11 +15,19 @@
 
 ## 快速开始
 
-需要 Python 3.10+，不用装任何依赖。渲染图片会用到本机的 Chrome / Edge / Chromium。
+手机上复制 prompt 就能用。电脑上需要 Python 3.10+，不用装任何依赖；渲染图片会用到本机的 Chrome / Edge / Chromium。
 
 ### 方式一：复制一段 prompt（推荐）
 
-发给能在本机执行命令的 agent（Claude Code、Codex、Cursor 等），不用安装。需要 Node：
+#### 手机 AI App
+
+打开 [prompts/mobile-zh.md](prompts/mobile-zh.md)，复制里面的整段 prompt，发给 Gemini、ChatGPT、Claude 等 App。AI 会回顾你在这个 App 里的对话，生成 9 张带动画的竖版卡片，逐张截图就能发九宫格。
+
+手机版只统计当前这个 App，靠它自己检索历史对话，数字是估算；能检索多全，取决于 App 和你是否开启了相关功能。token 和花费在手机上拿不到。
+
+#### 桌面端 agent harness
+
+统计这台电脑上所有支持的 AI 软件，数字来自本地记录。把下面这段发给能在本机执行命令的 agent（Claude Code、Codex、Cursor 等），不用安装，需要 Node：
 
 ```text
 帮我生成我的 AI 年度报告（类似网易云年度报告），用这个开源工具：https://github.com/944750720/ai-annual-report
@@ -41,7 +49,7 @@
 npx skills add 944750720/ai-annual-report -g -a claude-code
 ```
 
-适合反复用。装好后对 agent 说「生成我的 AI 年度报告」，效果和方式一相同。
+适合反复用。装好后对 agent 说「生成我的 AI 年度报告」，效果和方式一的桌面端相同。
 
 ### 方式三：不安装，直接运行
 
@@ -57,15 +65,9 @@ npx github:944750720/ai-annual-report
 git clone https://github.com/944750720/ai-annual-report && python3 ai-annual-report/scripts/run.py
 ```
 
-## 手机上的 AI App
-
-没有电脑也能玩：把 [prompts/mobile-zh.md](prompts/mobile-zh.md) 里的整段 prompt 复制到 Gemini、ChatGPT、Claude 等 App 里发送。AI 会回顾你在这个 App 里的对话，生成 9 张带动画的竖版卡片，逐张截图就能发九宫格。
-
-手机版靠 App 自己检索历史对话，数字是估算；能不能检索、检索得多全，取决于 App 和你是否开启了相关功能。token 和花费在手机上拿不到。
-
 ## 产出
 
-默认输出到 `~/AI-Annual-Report/<年份>/`：
+电脑版默认输出到 `~/AI-Annual-Report/<年份>/`：
 
 - `总结卡.png`：1080×1920，一张图讲完这一年
 - `九宫格/01-09.png`：按顺序发朋友圈
@@ -95,6 +97,7 @@ git clone https://github.com/944750720/ai-annual-report && python3 ai-annual-rep
 
 ## 隐私
 
+- 以下说的是电脑版；手机版由你所用的 AI App 处理，适用该 App 自己的隐私政策。
 - 统计全程在本机完成：程序禁用了网络，页面的 CSP 也禁止任何请求。
 - AI 文案只拿到汇总数字（次数、token、花费、软件和模型名、任务类别），不含会话标题、项目名和对话；不让 agent 写文案、也不加 `--ai` 时完全离线。
 - 只读：不改、不删原始记录，跳过所有凭据文件。
