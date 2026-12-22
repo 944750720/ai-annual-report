@@ -138,8 +138,8 @@ def main(argv: list[str] | None = None) -> int:
         say(f"本机口径：从 {sc['local_start']} 起统计，{'、'.join(sc['cloud_harnesses'])} 云端同步的更早 {sc['cloud_trimmed_days']} 天历史未计入（加 --include-cloud 可计入）")
     report["lang"] = _system_lang() if args.lang == "auto" else args.lang
     if args.print_prompt:
-        from .writer import prompt_for
-        print(prompt_for(report))
+        from .writer import next_steps, prompt_for
+        print(prompt_for(report) + next_steps(sys.argv[1:] if argv is None else argv))
         return 0
     if args.copy:
         from .writer import load_copy

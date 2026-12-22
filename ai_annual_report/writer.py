@@ -5,8 +5,10 @@ from __future__ import annotations
 import json
 import os
 import re
+import shlex
 import shutil
 import subprocess
+from pathlib import Path
 
 from .persona import LANGS
 
@@ -61,6 +63,15 @@ Return ONLY a JSON object, no markdown, shaped as {{"zh": {{...}}, "ja": {{...}}
 Use the real numbers. Write natively in each language, not translations. Do not invent project names, people, or facts not in the stats."""
 
 
+NEXT = """
+
+--- Next steps, if you are an agent that can run commands on this computer ---
+1. Save that JSON to a new temporary file instead of printing it.
+2. Run: {cmd} --copy <path to the JSON file> --copy-by <your name, e.g. Claude or Codex>
+3. Show the user the summary card image it lists, tell them the funniest result in a sentence or two, and give the output folder. Reply in the user's language.
+Do not read the user's conversation logs, and do not upload or publish any file. The HTML whose name starts with 仅自己看 / 自分用 / private contains raw session titles: remind the user not to share it."""
+
+
 def _pick(want: str) -> str | None:
     return want if want in BACKENDS and shutil.which(want) else None
 
@@ -106,6 +117,13 @@ def write_copy(r: dict, want: str, timeout: int = 180) -> str | None:
 def prompt_for(r: dict) -> str:
     """Return the full writer prompt with this report's aggregate facts filled in."""
     return PROMPT.format(facts=json.dumps(facts(r), ensure_ascii=False))
+
+
+def next_steps(argv: list[str]) -> str:
+    """Tell the calling agent how to turn its JSON into the report, reusing the options it was started with."""
+    base = os.environ.get("AI_ANNUAL_REPORT_CMD") or shlex.join(["python3", str(Path(__file__).resolve().parent.parent / "scripts" / "run.py")])
+    rest = [a for a in argv if a not in ("--print-prompt", "--brief", "--share")]
+    return NEXT.format(cmd=" ".join([base, shlex.join(rest)]).strip())
 
 
 def load_copy(r: dict, text: str, label: str) -> str | None:

@@ -544,15 +544,15 @@ function mount(root, cards, env, o = {}) {
 
 const KIND = {HELLO: "cover", CHATS: "dots", TASKS: "bands", AGAIN: "names", NIGHT: "night", BUSY: "leaf", WORDS: "words", YOU: "persona"};
 const TITLES = {zh: "我的 AI 年度报告", ja: "わたしの AI 年間レポート", en: "My AI Annual Report"};
-function normal(c, i, total) {
+function normal(c, i, total, lang) {
   const rows = list(c.rows).filter(Array.isArray).map(([a, b, p]) => ({name: plain(a), val: plain(b), n: clamp(parseFloat(p) || 0, 0, 100)}));
   const stats = list(c.grid).filter(Array.isArray).map(x => [plain(x[0]), plain(x[1])]);
   let kind = KIND[String(c.wm || "").toUpperCase()];
   if (c.cover) kind = "cover"; else if (stats.length && i === total - 1) kind = "summary";
-  const big = plain(c.big), n = Number(String(big).replace(/,/g, ""));
+  const big = plain(c.big), m = String(big).match(/^(约|約|~|≈|about)?\s*([\d,]+)$/i), n = m ? Number(m[2].replace(/,/g, "")) : NaN;
   if (!kind) kind = rows.length ? "bands" : list(c.tags).length ? "words" : "plain";
   if ((kind === "bands" || kind === "names") && !rows.length || kind === "dots" && !(n > 0) || kind === "words" && !list(c.tags).length) kind = "plain";
-  const o = {kind, head: plain(c.kicker), big: kind === "dots" ? n.toLocaleString("en-US") : big, n, unit: plain(c.unit), sub: plain(c.sub), quote: plain(c.quote), rows, stats, tags: list(c.tags).map(plain)};
+  const o = {kind, head: plain(c.kicker), big: kind === "dots" ? (m[1] ? {zh: "约", ja: "約", en: "~"}[lang] : "") + n.toLocaleString("en-US") : big, n, unit: plain(c.unit), sub: plain(c.sub), quote: plain(c.quote), rows, stats, tags: list(c.tags).map(plain)};
   return o;
 }
 const APP_BRAND = [[/claude/i, "claude"], [/chatgpt|openai|codex/i, "codex"], [/gemini|google/i, "gemini"], [/grok/i, "grok"], [/copilot/i, "copilot"]];
@@ -564,13 +564,55 @@ function render(report) {
   document.title = TITLES[lang];
   document.body.innerHTML = '<div id="aiar"></div>';
   const env = {lang, year: parseInt(report.year, 10) || new Date().getFullYear(), app: app || "AI", brand: hit ? hit[1] : "default"};
-  return mount(document.getElementById("aiar"), cards.map((c, i) => normal(c, i, cards.length)), env);
+  return mount(document.getElementById("aiar"), cards.map((c, i) => normal(c, i, cards.length, lang)), env);
 }
 
-window.AIAR = {render, draw, mount, plain};
+const LINES = {
+  zh: {keys: ["初遇", "对话", "常做", "话题", "最晚", "最忙", "关键词", "人格"], heads: ["初遇", "这一年，我们聊了", "你最常找我做的事", "反复出现的话题", "最晚的一次", "最忙的时候", "年度关键词", "你的年度 AI 人格"], unit: "次对话", grid: ["初遇", "一起聊天", "最常做的事", "聊得最多", "最晚的一次", "最忙的时候", "年度关键词"], times: " 次", end: "明年，也请多指教。"},
+  ja: {keys: ["出会い", "会話", "用事", "話題", "深夜", "繁忙", "キーワード", "人格"], heads: ["はじめまして", "この一年の会話は", "いちばん頼まれたこと", "何度も出てきた話題", "いちばん遅い時間", "いちばん忙しかった頃", "今年のキーワード", "あなたの AI パーソナリティ"], unit: "回", grid: ["はじめまして", "おしゃべり", "いちばん多い用事", "いちばん多い話題", "いちばん遅い時間", "いちばん忙しい頃", "今年のキーワード"], times: " 回", end: "来年も、よろしくね。"},
+  en: {keys: ["first", "chats", "tasks", "topics", "latest", "busiest", "words", "persona"], heads: ["First hello", "This year we had", "What you asked me most", "Topics that kept coming back", "Latest night", "Busiest stretch", "Words of the year", "Your AI persona"], unit: "chats", grid: ["First hello", "Chats", "Top task", "Top topic", "Latest night", "Busiest stretch", "Word of the year"], times: "", end: "See you next year."}
+};
+const WMS = ["HELLO", "CHATS", "TASKS", "AGAIN", "NIGHT", "BUSY", "WORDS", "YOU"];
+function parse(text) {
+  const rows = String(text || "").replace(/<br\s*\/?>/gi, "\n").split(/\r?\n/).map(l => l.replace(/｜/g, "|").replace(/^[\s>*`-]*(?:\d+[.、)]\s*)?/, "").replace(/^\|/, "").replace(/\|?\s*`*\s*$/, "").split("|").map(x => x.replace(/\*\*/g, "").trim())).filter(r => r.length > 1);
+  const score = k => rows.filter(r => LINES[k].keys.includes(r[0].toLowerCase())).length;
+  const lang = Object.keys(LINES).sort((a, b) => score(b) - score(a))[0], T = LINES[lang];
+  if (score(lang) < 2) return null;
+  const known = r => APP_BRAND.some(([re]) => re.test(r[0])), found = rows.find(r => /^(app|ai)$/i.test(r[0]) || known(r)) || [], app = known(found.length ? found : [""]) ? ["App", ...found] : found, none = /^(?:|[-—–/]+|无|未知|不详|なし|不明|n\/?a|none|unknown)$/i, cards = [], grid = [];
+  const prose = x => /[，。！？、,.!?…]/.test(x) || (lang === "en" ? x.split(/\s+/).length > 3 : [...x].length > 8);
+  T.keys.forEach((key, i) => {
+    const r = rows.find(x => x[0].toLowerCase() === key);
+    if (!r || none.test(r[1])) return;
+    const v = r.slice(1), c = {wm: WMS[i], kicker: T.heads[i]};
+    if (i === 2 || i === 3) {
+      const hit = x => x.match(/^(.*?)[\s:：(（]*((?:约|約|~|≈)?\s*(\d+(?:\.\d+)?)\s*(%|％|次|回|段|个|個|条|件|轮|遍|篇|场|x|×|times|chats)?)[)）]*$/i), got = v.map(hit).filter(m => m && m[1]), top = Math.max(...got.map(m => +m[3]), 1);
+      if (!got.length) return;
+      if (!hit(v[v.length - 1])) c.quote = v.pop();
+      got.sort((x, y) => y[3] - x[3]); c.big = got[0][1]; c.rows = got.slice(0, 5).map(m => [m[1], m[2].trim() + (m[4] ? "" : i === 2 ? "%" : T.times), i === 2 ? +m[3] : m[3] / top * 100]);
+    } else if (i > 5) {
+      c.big = v[0];
+      const rest = v.slice(1);
+      if (i === 7) c.sub = rest.shift();
+      if (rest.length && (rest.length > (i === 7 ? 3 : 4) || prose(rest[rest.length - 1]))) c.quote = rest.pop();
+      c.tags = (i === 6 ? [v[0], ...rest] : rest).filter(x => !none.test(x)).slice(0, 6); if (i === 7) c.title = true;
+    } else {
+      c.big = v[0]; c.sub = v[1]; c.quote = v[2];
+      if (i === 0) c.cover = true;
+      if (i === 1) { const m = v[0].match(/^(约|約|~|≈|about)?\s*([\d,]+)/i); if (m) { c.big = (m[1] || "") + m[2]; c.unit = T.unit; } }
+    }
+    cards.push(c);
+    if (i < 7) grid.push([i === 1 ? c.big + T.times : c.big, T.grid[i]]);
+  });
+  const me = cards.find(c => c.wm === "YOU"), year = parseInt((app.join(" ").match(/20\d\d/) || [])[0], 10) || new Date().getFullYear();
+  if (grid.length) cards.push({wm: String(year), kicker: TITLES[lang], big: me ? me.big : String(year), grid, quote: T.end});
+  return {lang, year, app: (app[1] || "AI").replace(/\s*[（(].*$/, ""), cards};
+}
+
+window.AIAR = {render, draw, mount, plain, parse};
 const start = () => {
-  if (!window.REPORT) return;
-  try { render(window.REPORT); } catch (e) { console.error("ai-annual-report:", e.message); }
+  const pre = window.REPORT ? null : document.querySelector("pre"), report = window.REPORT || (pre && parse(pre.textContent));
+  if (!report) return;
+  try { render(report); } catch (e) { console.error("ai-annual-report:", e.message); }
 };
 if (document.body) start(); else addEventListener("DOMContentLoaded", start);
 })();

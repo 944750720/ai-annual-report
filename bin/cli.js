@@ -37,7 +37,7 @@ for (const cmd of candidates()) {
   if (!v) continue;
   const [major, minor] = v.split(".").map(Number);
   if (major === 3 && minor >= 10) {
-    const run = spawnSync(cmd[0], cmd.slice(1).concat([script], args), { stdio: "inherit" });
+    const run = spawnSync(cmd[0], cmd.slice(1).concat([script], args), { stdio: "inherit", env: { ...process.env, AI_ANNUAL_REPORT_CMD: "npx --yes github:944750720/ai-annual-report" } });
     process.exit(run.status === null ? 1 : run.status);
   }
   old.push(cmd.join(" ") + " (" + v + ")");
