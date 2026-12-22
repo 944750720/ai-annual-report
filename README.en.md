@@ -17,15 +17,33 @@ A Spotify-Wrapped-style year in review for your AI tools. One command reads the 
 
 Requires Python 3.10+, no dependencies. Images are rendered with your local Chrome / Edge / Chromium.
 
-### Option 1: install as an Agent Skill (recommended)
+### Option 1: copy a prompt (recommended)
+
+Send this to any agent that can run commands on your computer (Claude Code, Codex, Cursor, …). Nothing to install; Node is required:
+
+```text
+Make my AI annual report (a year in review of how I used AI tools) with this open-source tool: https://github.com/944750720/ai-annual-report
+
+1. Run npx --yes github:944750720/ai-annual-report --lang en --print-prompt
+   It tallies the AI tools I used, on this machine, and prints only writing instructions and totals: no conversations, titles or project names.
+2. Follow those instructions to write the Chinese, Japanese and English copy as JSON, and save it to a temporary file. Use only the numbers given; don't make anything up.
+3. Run npx --yes github:944750720/ai-annual-report --lang en --copy <path to the JSON file> --copy-by <your name>
+4. Show me the summary card image, tell me the funniest result in a sentence or two, and give me the output folder.
+
+Don't read my conversation logs, and don't upload or publish any files. The HTML file whose name starts with "private" contains raw session titles, so remind me not to share it.
+```
+
+The stats are computed locally and the agent only sees the totals, then writes your persona and the copy on every card, so each report reads differently and is far more fun than the built-in copy.
+
+### Option 2: install as an Agent Skill
 
 ```bash
 npx skills add 944750720/ai-annual-report -g -a claude-code
 ```
 
-Then ask your agent for "my AI annual report". The stats are computed locally and the agent only sees the totals, then writes your persona and the copy on every card, so each report reads differently and is far more fun than the built-in copy.
+Best if you'll use it more than once. Then ask your agent for "my AI annual report"; the result is the same as option 1.
 
-### Option 2: run without installing
+### Option 3: run without installing
 
 ```bash
 npx github:944750720/ai-annual-report
@@ -33,7 +51,7 @@ npx github:944750720/ai-annual-report
 
 Fully offline: no AI is called and the built-in copy is used. Add `--demo` to try it with sample data.
 
-### Option 3: clone and run
+### Option 4: clone and run
 
 ```bash
 git clone https://github.com/944750720/ai-annual-report && python3 ai-annual-report/scripts/run.py
@@ -65,7 +83,7 @@ Written to `~/AI-Annual-Report/<year>/` by default:
 | `--out-dir PATH` | Output directory |
 | `--no-icons` | Don't use the apps' icons |
 | `--html-only` | Redacted HTML only, no images |
-| `--ai claude` / `codex` / `gemini` | Want AI copy without the skill? Let that signed-in CLI write it (goes online, sends totals only) |
+| `--ai claude` / `codex` / `gemini` | Want AI copy when running it straight from the terminal? Let that signed-in CLI write it (goes online, sends totals only) |
 
 ## Supported tools
 
@@ -78,7 +96,7 @@ Tools that aren't installed are skipped. `python3 -m ai_annual_report --list` sh
 ## Privacy
 
 - Stats stay local: networking is disabled in the process, and the page's CSP blocks every request.
-- The AI writer only sees totals (counts, tokens, cost, tool and model names, task categories), never session titles, project names or conversations. Without the skill and without `--ai`, it's fully offline.
+- The AI writer only sees totals (counts, tokens, cost, tool and model names, task categories), never session titles, project names or conversations. If no agent writes the copy and you don't pass `--ai`, it's fully offline.
 - Read-only: original records are never changed or deleted, and credential files are skipped.
 - No message bodies: only timestamps, models, tokens, tool names and session titles.
 - Project, people and company names are redacted for sharing. Costs are estimates at API list prices, not your actual bill.

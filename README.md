@@ -17,15 +17,33 @@
 
 需要 Python 3.10+，不用装任何依赖。渲染图片会用到本机的 Chrome / Edge / Chromium。
 
-### 方式一：装成 Agent Skill（推荐）
+### 方式一：复制一段 prompt（推荐）
+
+发给能在本机执行命令的 agent（Claude Code、Codex、Cursor 等），不用安装。需要 Node：
+
+```text
+帮我生成我的 AI 年度报告（类似网易云年度报告），用这个开源工具：https://github.com/944750720/ai-annual-report
+
+1. 运行 npx --yes github:944750720/ai-annual-report --lang zh --print-prompt
+   它在本机统计我用过的 AI 软件，只输出写作要求和汇总数字，不含对话内容、标题和项目名。
+2. 按输出的要求写好中日英三语文案 JSON，存成临时文件。只用给出的数字，不要编造。
+3. 运行 npx --yes github:944750720/ai-annual-report --lang zh --copy <JSON 文件路径> --copy-by <你的名字>
+4. 把总结卡图片展示给我，用一两句话讲最有梗的结果，并告诉我输出目录。
+
+不要读我的对话记录，也不要上传或发布任何文件。文件名带「仅自己看」的 HTML 含原始会话标题，提醒我别外发。
+```
+
+统计在本机完成，agent 只拿到汇总数字，替你写人格和每张卡片的文案，每个人都不一样，比内置文案有趣得多。
+
+### 方式二：装成 Agent Skill
 
 ```bash
 npx skills add 944750720/ai-annual-report -g -a claude-code
 ```
 
-装好后对 agent 说「生成我的 AI 年度报告」。统计在本机完成，agent 只拿到汇总数字，替你写人格和每张卡片的文案，每个人都不一样，比内置文案有趣得多。
+适合反复用。装好后对 agent 说「生成我的 AI 年度报告」，效果和方式一相同。
 
-### 方式二：不安装，直接运行
+### 方式三：不安装，直接运行
 
 ```bash
 npx github:944750720/ai-annual-report
@@ -33,7 +51,7 @@ npx github:944750720/ai-annual-report
 
 完全离线，不调用任何 AI，文案用内置模板。加 `--demo` 先用示例数据看效果。
 
-### 方式三：克隆后运行
+### 方式四：克隆后运行
 
 ```bash
 git clone https://github.com/944750720/ai-annual-report && python3 ai-annual-report/scripts/run.py
@@ -65,7 +83,7 @@ git clone https://github.com/944750720/ai-annual-report && python3 ai-annual-rep
 | `--out-dir 路径` | 输出目录 |
 | `--no-icons` | 不使用各家 App 图标 |
 | `--html-only` | 只出脱敏 HTML，不渲染图片 |
-| `--ai claude` / `codex` / `gemini` | 不装 skill 也想要 AI 文案时，让本机已登录的这个命令行来写（会联网，只发汇总数字） |
+| `--ai claude` / `codex` / `gemini` | 在终端直接运行也想要 AI 文案时，让本机已登录的这个命令行来写（会联网，只发汇总数字） |
 
 ## 支持的软件
 
@@ -78,7 +96,7 @@ git clone https://github.com/944750720/ai-annual-report && python3 ai-annual-rep
 ## 隐私
 
 - 统计全程在本机完成：程序禁用了网络，页面的 CSP 也禁止任何请求。
-- AI 文案只拿到汇总数字（次数、token、花费、软件和模型名、任务类别），不含会话标题、项目名和对话；不用 skill 也不加 `--ai` 时完全离线。
+- AI 文案只拿到汇总数字（次数、token、花费、软件和模型名、任务类别），不含会话标题、项目名和对话；不让 agent 写文案、也不加 `--ai` 时完全离线。
 - 只读：不改、不删原始记录，跳过所有凭据文件。
 - 不读对话正文：只用时间、模型、token、工具名和会话标题。
 - 分享前自动脱敏项目名、人名、公司名等；花费按 API 列表价估算，不是真实账单。
