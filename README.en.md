@@ -25,7 +25,7 @@ One line for phone and computer. Send it to Gemini, ChatGPT, Claude or another A
 Open https://github.com/944750720/ai-annual-report and follow "Instructions for AI" in the README to make my AI annual report. Show me the cards, or a link that opens them.
 ```
 
-- **Phone or web app**: the AI searches its chats with you and builds up to 9 cards. It covers only that one app and the numbers are estimates; how much it can see depends on the app and your settings. Tokens and cost aren't available. If it gives you a link, the whole report is inside that link, so sharing the link shares the report.
+- **Phone or web app**: the AI searches its chats with you and builds up to 9 cards. It covers only that one app. The chat count is how many it actually found, not your yearly total: apps can only search part of your history, and how much depends on the app and your settings. Tokens and cost aren't available. If it gives you a link, the whole report is inside that link, so sharing the link shares the report.
 - **Agent on your computer**: it runs this tool, which counts every supported AI tool on the machine, then writes your persona and copy from the totals without seeing any conversations. Numbers come from local records, you get extra cards such as tokens and cost, and it exports a summary card, nine separate card images and a long image. Node is required.
 
 #### Instructions for AI
@@ -38,21 +38,26 @@ Make my AI annual report. Pick the case that fits you:
 A. You are an agent that can run commands on my computer: run npx --yes github:944750720/ai-annual-report --lang en --print-prompt and follow its output to the end.
 
 B. You are a phone or web app:
-1. Search our chat history from this year several times, then replace the 9 lines below with my content. Fill in all 9 if you can: estimate shares and counts from titles and times, marked ~; drop a line only if you have no clue at all. Don't invent anything, and write ×× for private details. Keep the format. "quip" is a warm, teasing line of up to 12 words:
+1. Find the chats: go month by month from January to today, searching our chat history several times per month with different keywords. If you can list chats by date, keep paging back to the start of the year. Note each title and date, and remove duplicates.
+2. Use only that list to replace the 9 lines below with my content. "quip" is a warm, teasing line of up to 12 words. Rules:
+- "chats found" is the number of unique chats on your list. Don't extrapolate to a yearly total.
+- Order Tasks and Topics by how often they appear on the list and write names only. Add a count like 12x only if you really counted it, and never percentages.
+- Busiest is the month with the most chats on the list. If you can't see dates, drop First and Busiest; if you can't see times, drop Latest.
+- Don't invent anything, write ×× for private details (your own app name is fine), and keep the format.
 App|Gemini (use your own name)|2026
-First|Jan 3|what we talked about|quip
-Chats|~486|how many a week|quip
-Tasks|Coding 40%|Writing 20%|Learning 10%|quip
-Topics|Reports 12x|Errors 9x|English 5x|quip
-Latest|03:06|what we talked about|quip
-Busiest|November|what kept me busy|quip
+First|month and day|what we talked about|quip
+Chats|chats found|from which month to which|quip
+Tasks|most common task|second|third|quip
+Topics|most common topic|second|third|quip
+Latest|hour and minute|what we talked about|quip
+Busiest|month|what kept me busy|quip
 Words|word1|word2|word3|word4|word5|quip
 Persona|funny title|one-line explanation|tag1|tag2|tag3|quip
-2. Show me the cards directly; don't ask me to copy and paste:
+3. Show me the cards directly; don't ask me to copy and paste:
 - If you can preview web pages, generate and run this HTML with the 9 lines inside the pre:
-<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><body><pre>the 9 lines go here</pre><script src="https://cdn.jsdelivr.net/gh/944750720/ai-annual-report@0.4.0/docs/cards.js"></script></body>
+<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><body><pre>the 9 lines go here</pre><script src="https://cdn.jsdelivr.net/gh/944750720/ai-annual-report@0.5.0/docs/cards.js"></script></body>
 - If you can't, give me one link I can open, with the content after the # in the URL. Browsers never send the part after # to a server; it is read and drawn only in my own browser. Join the 9 lines with ; into a single line, turn spaces into _, leave out brackets, and put it after the #:
-[Open my AI annual report](https://944750720.github.io/ai-annual-report/#App|Gemini|2026;First|Jan_3|what_we_talked_about|quip;Chats|~486|9_a_week|quip)
+[Open my AI annual report](https://944750720.github.io/ai-annual-report/#App|Gemini|2026;First|month_and_day|what_we_talked_about|quip;Chats|chats_found|from_which_month_to_which|quip) and the remaining lines in the same way
 ````
 
 ### Option 2: install as an Agent Skill

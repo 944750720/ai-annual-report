@@ -568,9 +568,9 @@ function render(report) {
 }
 
 const LINES = {
-  zh: {keys: ["初遇", "对话", "常做", "话题", "最晚", "最忙", "关键词", "人格"], heads: ["初遇", "这一年，我们聊了", "你最常找我做的事", "反复出现的话题", "最晚的一次", "最忙的时候", "年度关键词", "你的年度 AI 人格"], unit: "次对话", grid: ["初遇", "一起聊天", "最常做的事", "聊得最多", "最晚的一次", "最忙的时候", "年度关键词"], times: " 次", end: "明年，也请多指教。"},
-  ja: {keys: ["出会い", "会話", "用事", "話題", "深夜", "繁忙", "キーワード", "人格"], heads: ["はじめまして", "この一年の会話は", "いちばん頼まれたこと", "何度も出てきた話題", "いちばん遅い時間", "いちばん忙しかった頃", "今年のキーワード", "あなたの AI パーソナリティ"], unit: "回", grid: ["はじめまして", "おしゃべり", "いちばん多い用事", "いちばん多い話題", "いちばん遅い時間", "いちばん忙しい頃", "今年のキーワード"], times: " 回", end: "来年も、よろしくね。"},
-  en: {keys: ["first", "chats", "tasks", "topics", "latest", "busiest", "words", "persona"], heads: ["First hello", "This year we had", "What you asked me most", "Topics that kept coming back", "Latest night", "Busiest stretch", "Words of the year", "Your AI persona"], unit: "chats", grid: ["First hello", "Chats", "Top task", "Top topic", "Latest night", "Busiest stretch", "Word of the year"], times: "", end: "See you next year."}
+  zh: {keys: ["初遇", "对话", "常做", "话题", "最晚", "最忙", "关键词", "人格"], heads: ["初遇", "这一年，翻到了", "你最常找我做的事", "反复出现的话题", "最晚的一次", "最忙的时候", "年度关键词", "你的年度 AI 人格"], unit: "段对话", part: "App 只能翻到一部分，实际可能更多", found: " 段", grid: ["初遇", "翻到的对话", "最常做的事", "聊得最多", "最晚的一次", "最忙的时候", "年度关键词"], times: " 次", end: "明年，也请多指教。"},
+  ja: {keys: ["出会い", "会話", "用事", "話題", "深夜", "繁忙", "キーワード", "人格"], heads: ["はじめまして", "この一年、見つかった会話は", "いちばん頼まれたこと", "何度も出てきた話題", "いちばん遅い時間", "いちばん忙しかった頃", "今年のキーワード", "あなたの AI パーソナリティ"], unit: "件", part: "アプリが見つけられたのは一部だけ。実際はもっと多いかも", found: " 件", grid: ["はじめまして", "見つかった会話", "いちばん多い用事", "いちばん多い話題", "いちばん遅い時間", "いちばん忙しい頃", "今年のキーワード"], times: " 回", end: "来年も、よろしくね。"},
+  en: {keys: ["first", "chats", "tasks", "topics", "latest", "busiest", "words", "persona"], heads: ["First hello", "From this year, I found", "What you asked me most", "Topics that kept coming back", "Latest night", "Busiest stretch", "Words of the year", "Your AI persona"], unit: "chats", part: "The app can only find some of them. The real number may be higher", found: "", grid: ["First hello", "Chats found", "Top task", "Top topic", "Latest night", "Busiest stretch", "Word of the year"], times: "", end: "See you next year."}
 };
 const WMS = ["HELLO", "CHATS", "TASKS", "AGAIN", "NIGHT", "BUSY", "WORDS", "YOU"];
 function parse(text) {
@@ -585,10 +585,16 @@ function parse(text) {
     if (!r || none.test(r[1])) return;
     const v = r.slice(1), c = {wm: WMS[i], kicker: T.heads[i]};
     if (i === 2 || i === 3) {
-      const hit = x => x.match(/^(.*?)[\s:：(（]*((?:约|約|~|≈)?\s*(\d+(?:\.\d+)?)\s*(%|％|次|回|段|个|個|条|件|轮|遍|篇|场|x|×|times|chats)?)[)）]*$/i), got = v.map(hit).filter(m => m && m[1]), top = Math.max(...got.map(m => +m[3]), 1);
-      if (!got.length) return;
-      if (!hit(v[v.length - 1])) c.quote = v.pop();
-      got.sort((x, y) => y[3] - x[3]); c.big = got[0][1]; c.rows = got.slice(0, 5).map(m => [m[1], m[2].trim() + (m[4] ? "" : i === 2 ? "%" : T.times), i === 2 ? +m[3] : m[3] / top * 100]);
+      const hit = x => { const m = x.match(/^(.*?)[\s:：(（]*((?:约|約|~|≈)?\s*(\d+(?:\.\d+)?)\s*(%|％|次|回|段|个|個|条|件|轮|遍|篇|场|x|×|times|chats)?)[)）]*$/i); return m && m[1] ? m : null; }, last = v[v.length - 1];
+      if (v.length > 1 && !hit(last) && (v.length > 3 || prose(last) || v.slice(0, -1).every(hit))) c.quote = v.pop();
+      const items = v.filter(x => !none.test(x)).slice(0, 5), got = items.map(hit);
+      if (!items.length) return;
+      if (got.every(Boolean)) {
+        got.sort((x, y) => y[3] - x[3]);
+        const top = Math.max(+got[0][3], 1);
+        c.rows = got.map(m => [m[1], m[2].trim() + (m[4] ? "" : T.times), /[%％]/.test(m[4] || "") ? +m[3] : m[3] / top * 100]);
+      } else c.rows = items.map((x, k) => { const m = got[k]; return [m && m[4] ? m[1] : x, i === 2 ? String(k + 1) : "", i === 2 ? 50 : 100 / (k + 1)]; });
+      c.big = c.rows[0][0];
     } else if (i > 5) {
       c.big = v[0];
       const rest = v.slice(1);
@@ -598,14 +604,14 @@ function parse(text) {
     } else {
       c.big = v[0]; c.sub = v[1]; c.quote = v[2];
       if (i === 0) c.cover = true;
-      if (i === 1) { const m = v[0].match(/^(约|約|~|≈|about)?\s*([\d,]+)/i); if (m) { c.big = (m[1] || "") + m[2]; c.unit = T.unit; } }
+      if (i === 1) { const m = v[0].match(/^(?:翻到了?|至少|共|少なくとも|at least|found)?\s*(约|約|~|≈|about)?\s*([\d,]+)/i); if (m) { c.big = (m[1] || "") + m[2]; c.unit = T.unit; c.sub = [none.test(v[1] || "") ? "" : v[1], T.part].filter(Boolean).join(lang === "en" ? ". " : "。"); } }
     }
     cards.push(c);
-    if (i < 7) grid.push([i === 1 ? c.big + T.times : c.big, T.grid[i]]);
+    if (i < 7) grid.push([i === 1 && c.unit ? c.big + T.found : c.big, T.grid[i]]);
   });
   const me = cards.find(c => c.wm === "YOU"), year = parseInt((app.join(" ").match(/20\d\d/) || [])[0], 10) || new Date().getFullYear();
   if (grid.length) cards.push({wm: String(year), kicker: TITLES[lang], big: me ? me.big : String(year), grid, quote: T.end});
-  return {lang, year, app: (app[1] || "AI").replace(/\s*[（(].*$/, ""), cards};
+  return {lang, year, app: (app[1] || "").replace(/\s*[（(].*$/, "").replace(/^[×xX*\s]+$/, "") || "AI", cards};
 }
 
 window.AIAR = {render, draw, mount, plain, parse};
