@@ -49,33 +49,42 @@
 每张卡最后一句网易云式的温柔吐槽，20 字以内。
 
 【第四步：输出】
-用你的网页预览、canvas 或 artifact 功能运行下面这个 HTML 模板。规则：
-- 样式和脚本原样保留，只改 YEAR、APP 和 CARDS 数组里的内容（下面的数据只是示例，要全部换成我的）。
-- 卡片字段：hue 色相（保留示例里的值即可）、wm 背景水印英文、kicker 小标题、big 大字（填数字会有滚动动画）、unit 数字单位、title 为 true 时大字缩小（适合长称号）、sub 补充说明、rows 榜单 [名称, 显示值, 进度条百分比]、tags 标签、grid 数据格子 [值, 说明]、quote 吐槽、cover 为 true 时显示唱片。
-- 不要引用任何外部资源。
-- 如果你实在不能运行 HTML，就把 9 张卡片用文字输出，每张用「—— 01 / 09 ——」开头。
+用你的网页预览、canvas 或 artifact 功能，生成并运行下面这个 HTML。样式和动画都在引用的 cards.js 里，你不用写。规则：
+- 只改 window.REPORT 里的内容，其余原样保留。下面的数据只是示例，要全部换成我的；app 和最后一张卡里的 App 名换成你自己的。
+- window.REPORT 必须是标准 JSON：键和文字都用英文双引号，不加注释。
+- 字段：wm 背景水印英文，kicker 小标题，big 大字（纯数字会有滚动动画），unit 数字单位，title 为 true 时大字缩小（适合长称号），sub 补充说明，rows 榜单 [名称, 显示值, 进度条百分比]，tags 标签，grid 数据格子 [值, 说明]，quote 吐槽，cover 为 true 时显示唱片。
+- 如果你不能运行 HTML，就只用代码块输出 window.REPORT 的那段 JSON，并告诉我：复制它，粘贴到 https://944750720.github.io/ai-annual-report/ 就能看到卡片。
 
 最后在页面外单独用一句话说明数据来源和可信度，例如「基于检索到的约 120 段对话，次数为估计值」。
 
-模板：
-
-<!DOCTYPE html> <html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"> <title>我的 AI 年度报告</title> 
-<style>*{box-sizing:border-box;margin:0;padding:0} html,body{height:100%;background:#07050b;color:#fff;font-family:-apple-system,"PingFang SC","Hiragino Sans","Noto Sans CJK SC",sans-serif} .deck{height:100dvh;overflow-y:auto;scroll-snap-type:y mandatory} .deck::-webkit-scrollbar{display:none} .card{height:100dvh;scroll-snap-align:start;display:flex;align-items:center;justify-content:center} .in{position:relative;overflow:hidden;width:100vw;height:100dvh;padding:12% 9% 10%;display:flex;flex-direction:column;justify-content:center;gap:4.2%;background:hsl(var(--h) 45% 7%)} @media (min-aspect-ratio:10/16){.in{border-radius:28px;height:94dvh;width:52.9dvh}} .b{position:absolute;border-radius:50%;filter:blur(50px);opacity:.75;animation:drift 16s ease-in-out infinite alternate} .b1{width:85%;height:55%;left:-25%;top:-12%;background:hsl(var(--h) 90% 55%)} .b2{width:75%;height:50%;right:-30%;top:35%;background:hsl(calc(var(--h) + 50) 90% 50%);animation-duration:21s} .b3{width:70%;height:45%;left:-10%;bottom:-20%;background:hsl(calc(var(--h) - 40) 85% 45%);animation-duration:26s} @keyframes drift{0%{transform:translate(0,0) scale(1)}50%{transform:translate(12%,8%) scale(1.15)}100%{transform:translate(-8%,14%) scale(.95)}} .in::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.14;mix-blend-mode:overlay;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")} .wm{position:absolute;right:-4%;bottom:2%;font-size:min(30vw,17dvh);font-weight:900;letter-spacing:-.04em;color:rgba(255,255,255,.06);line-height:1;pointer-events:none} .in>*:not(.b):not(.wm){position:relative;z-index:1} .k{font-size:min(3.6vw,2dvh);letter-spacing:.18em;color:rgba(255,255,255,.7)} .k::before{content:"";display:inline-block;width:1.6em;height:2px;background:hsl(var(--h) 95% 70%);vertical-align:middle;margin-right:.6em} .big{font-size:min(17vw,9.6dvh);font-weight:900;line-height:1;letter-spacing:-.02em;background:linear-gradient(100deg,#fff 30%,hsl(var(--h) 100% 82%));-webkit-background-clip:text;background-clip:text;color:transparent} .big small{font-size:.3em;font-weight:700;margin-left:.15em;-webkit-text-fill-color:rgba(255,255,255,.85)} .big.t{font-size:min(10.5vw,6dvh)} .sub{font-size:min(4.2vw,2.35dvh);line-height:1.6;color:rgba(255,255,255,.88)} .rows{display:flex;flex-direction:column;gap:min(2.4vw,1.35dvh)} .row{position:relative;display:flex;justify-content:space-between;align-items:center;padding:min(2.4vw,1.35dvh) min(3.4vw,1.9dvh);border-radius:12px;background:rgba(255,255,255,.08);font-size:min(3.9vw,2.2dvh);overflow:hidden} .row i{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,hsl(var(--h) 90% 62% / .55),hsl(var(--h) 90% 62% / .15));transition:width 1.3s cubic-bezier(.2,.8,.2,1)} .row span,.row b{position:relative} .row b{font-weight:800} .grid{display:grid;grid-template-columns:1fr 1fr;gap:min(2.6vw,1.45dvh)} .grid div{padding:min(3.4vw,1.9dvh);border-radius:14px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.08)} .grid b{display:block;font-size:min(5.6vw,3.15dvh);font-weight:800} .grid span{font-size:min(3.2vw,1.8dvh);color:rgba(255,255,255,.6)} .tags{display:flex;flex-wrap:wrap;gap:8px} .tags span{padding:.35em .9em;border-radius:99px;background:rgba(255,255,255,.12);font-size:min(3.8vw,2.1dvh);font-weight:600} .q{font-size:min(4.4vw,2.5dvh);line-height:1.65;padding:min(3.4vw,1.9dvh) min(4vw,2.2dvh);border-left:3px solid hsl(var(--h) 95% 70%);background:rgba(255,255,255,.07);border-radius:0 14px 14px 0;font-family:"Songti SC","Noto Serif CJK SC",serif} .foot{position:absolute!important;left:9%;right:9%;bottom:4%;display:flex;justify-content:space-between;font-size:min(2.8vw,1.55dvh);color:rgba(255,255,255,.45);letter-spacing:.08em} .vinyl{width:min(46vw,26dvh);aspect-ratio:1;border-radius:50%;margin:0 auto 2%;background:radial-gradient(circle,hsl(var(--h) 90% 60%) 0 17%,#111 17.5% 19%,transparent 19.5%),repeating-radial-gradient(circle,#141014 0 2px,#1d181d 2px 4px);box-shadow:0 20px 60px rgba(0,0,0,.6),inset 0 0 0 2px rgba(255,255,255,.06);animation:spin 9s linear infinite} @keyframes spin{to{transform:rotate(360deg)}} .r{opacity:0;transform:translateY(28px);filter:blur(6px);transition:opacity .8s,transform .8s cubic-bezier(.2,.8,.2,1),filter .8s;transition-delay:calc(var(--i) * 120ms + 150ms)} .on .r{opacity:1;transform:none;filter:none} .dots{position:fixed;right:10px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:7px;z-index:9} .dots b{width:5px;height:5px;border-radius:9px;background:rgba(255,255,255,.3);transition:all .3s} .dots b.on{height:18px;background:#fff} .hint{text-align:center;margin-top:2%;font-size:min(3.4vw,1.9dvh);color:rgba(255,255,255,.6);animation:bob 1.6s ease-in-out infinite} @keyframes bob{50%{transform:translateY(-8px)}} </style>
-</head><body> <div class="deck" id="deck"></div><div class="dots" id="dots"></div> <script>
-const YEAR = 2026, APP = "Gemini";
-const CARDS = [
-{hue: 330, wm: "HELLO", kicker: "初遇", cover: true, big: "1月3日", sub: "今年第一次找我，你问的是一个关于××的问题", quote: "那时你还不知道，这一年会和我说这么多话。"},
-{hue: 265, wm: "CHATS", kicker: "这一年", big: 486, unit: "次对话", sub: "平均每周 9.3 次，最多的一周有 31 次", quote: "比你回家人消息还勤快。"},
-{hue: 200, wm: "TASKS", kicker: "你最常找我做的事", big: "写代码", rows: [["写代码", "约 41%", 41], ["工作文档", "约 23%", 23], ["学习新东西", "约 15%", 15]], quote: "一半的时间，我们在和 bug 斗智斗勇。"},
-{hue: 185, wm: "AGAIN", kicker: "反复出现的主题", big: "又是它", rows: [["接口报错排查", "17 次", 85], ["周报润色", "12 次", 60], ["英文邮件", "9 次", 45]], quote: "有些问题，你问了一遍又一遍。"},
-{hue: 250, wm: "NIGHT", kicker: "最晚的一次", big: "03:06", sub: "12月5日凌晨，你还在找我聊一个工作问题", quote: "城市睡着了，只有我们还醒着。"},
-{hue: 15, wm: "BUSY", kicker: "最忙的时候", big: "11月", sub: "那个月你找了我 96 次，大多和一个上线项目有关", quote: "那个月，你一定很累吧。"},
-{hue: 285, wm: "WORDS", kicker: "年度关键词", big: "部署", tags: ["部署", "周报", "排错", "翻译", "面试"], quote: "这五个词，拼出了你的一年。"},
-{hue: 300, wm: "YOU", kicker: "你的年度 AI 人格", big: "深夜赛博修仙者", title: true, sub: "白天上班，夜里渡劫。你的灵感只在凌晨显灵。", tags: ["效率狂魔", "周报战士", "温柔提问家"], quote: "谢谢你，这一年选择和我一起。"},
-{hue: 340, wm: String(YEAR), kicker: "我的 " + YEAR + " AI 年度报告 · " + APP, big: "深夜赛博修仙者", title: true, grid: [["486 次", "一起聊天"], ["写代码", "最常做的事"], ["03:06", "最晚的一次"], ["11 月", "最忙的月份"], ["部署", "年度关键词"], ["1月3日", "初遇"]], quote: "明年，也请多指教。"}
-];
-const deck = document.getElementById("deck"), dots = document.getElementById("dots"); const esc = s => String(s).replace(/[&<>]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;"}[c])); CARDS.forEach((c, n) => { let i = 0, h = ""; const r = (cls, html) => `<div class="${cls} r" style="--i:${i++}">${html}</div>`; if (c.cover) h += r("vinyl", ""); h += r("k", esc(c.kicker)); const isNum = typeof c.big === "number"; h += r("big" + (c.title ? " t" : ""), `<span ${isNum ? `data-n="${c.big}"` : ""}>${isNum ? 0 : esc(c.big)}</span>${c.unit ? `<small>${esc(c.unit)}</small>` : ""}`); if (c.sub) h += r("sub", esc(c.sub)); if (c.grid) h += r("grid", c.grid.map(([a, b]) => `<div><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join("")); if (c.rows) h += r("rows", c.rows.map(([a, b, p]) => `<div class="row" data-p="${p}"><i></i><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join("")); if (c.tags) h += r("tags", c.tags.map(t => `<span>${esc(t)}</span>`).join("")); if (c.quote) h += r("q", esc(c.quote)); const sec = document.createElement("section"); sec.className = "card"; sec.innerHTML = `<div class="in" style="--h:${c.hue}"><div class="b b1"></div><div class="b b2"></div><div class="b b3"></div><div class="wm">${esc(c.wm)}</div>${h}${n === 0 ? '<div class="hint">上滑查看 ↑</div>' : ""}<div class="foot"><span>AI 年度报告 · ${YEAR}</span><span>${n + 1} / ${CARDS.length}</span></div></div>`; deck.appendChild(sec); dots.appendChild(document.createElement("b")); }); const count = el => { const to = +el.dataset.n, t0 = performance.now(); const step = t => { const p = Math.min((t - t0) / 1400, 1); el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3))).toLocaleString(); if (p < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); }; const observer = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; const sec = e.target, idx = [...deck.children].indexOf(sec); if (!sec.classList.contains("on")) { sec.classList.add("on"); sec.querySelectorAll("[data-n]").forEach(count); sec.querySelectorAll(".row").forEach((row, k) => setTimeout(() => row.querySelector("i").style.width = row.dataset.p + "%", 500 + k * 150)); } [...dots.children].forEach((d, k) => d.classList.toggle("on", k === idx)); }), {threshold: .6}); [...deck.children].forEach(s => observer.observe(s)); </script></body></html>
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body>
+<script>
+window.REPORT = {"lang": "zh", "year": 2026, "app": "Gemini", "cards": [
+{"wm":"HELLO","kicker":"初遇","cover":true,"big":"1月3日","sub":"今年第一次找我，你问的是一个关于××的问题","quote":"那时你还不知道，这一年会和我说这么多话。"},
+{"wm":"CHATS","kicker":"这一年","big":486,"unit":"次对话","sub":"平均每周 9.3 次，最多的一周有 31 次","quote":"比你回家人消息还勤快。"},
+{"wm":"TASKS","kicker":"你最常找我做的事","big":"写代码","rows":[["写代码","约 41%",41],["工作文档","约 23%",23],["学习新东西","约 15%",15]],"quote":"一半的时间，我们在和 bug 斗智斗勇。"},
+{"wm":"AGAIN","kicker":"反复出现的主题","big":"又是它","rows":[["接口报错排查","17 次",85],["周报润色","12 次",60],["英文邮件","9 次",45]],"quote":"有些问题，你问了一遍又一遍。"},
+{"wm":"NIGHT","kicker":"最晚的一次","big":"03:06","sub":"12月5日凌晨，你还在找我聊一个工作问题","quote":"城市睡着了，只有我们还醒着。"},
+{"wm":"BUSY","kicker":"最忙的时候","big":"11月","sub":"那个月你找了我 96 次，大多和一个上线项目有关","quote":"那个月，你一定很累吧。"},
+{"wm":"WORDS","kicker":"年度关键词","big":"部署","tags":["部署","周报","排错","翻译","面试"],"quote":"这五个词，拼出了你的一年。"},
+{"wm":"YOU","kicker":"你的年度 AI 人格","big":"深夜赛博修仙者","title":true,"sub":"白天上班，夜里渡劫。你的灵感只在凌晨显灵。","tags":["效率狂魔","周报战士","温柔提问家"],"quote":"谢谢你，这一年选择和我一起。"},
+{"wm":"2026","kicker":"我的 2026 AI 年度报告 · Gemini","big":"深夜赛博修仙者","title":true,"grid":[["486 次","一起聊天"],["写代码","最常做的事"],["03:06","最晚的一次"],["11 月","最忙的月份"],["部署","年度关键词"],["1月3日","初遇"]],"quote":"明年，也请多指教。"}
+]};
+</script>
+<script src="https://cdn.jsdelivr.net/gh/944750720/ai-annual-report@0.2.0/docs/cards.js"></script>
+<script>
+if (!document.getElementById("deck")) {
+  const d = JSON.stringify(window.REPORT), a = document.createElement("a"), p = document.createElement("p"), x = document.createElement("textarea");
+  a.href = "https://944750720.github.io/ai-annual-report/#" + encodeURIComponent(d); a.target = "_blank"; a.textContent = "点这里看卡片";
+  p.textContent = "或者复制下面的数据，粘贴到那个网页里"; x.value = d; x.style.cssText = "width:100%;height:50vh";
+  document.body.append(a, p, x);
+}
+</script>
+</body></html>
 ````
+
+看不到卡片时，点页面里的「点这里看卡片」，或者把 AI 给的数据粘贴到[卡片网页](https://944750720.github.io/ai-annual-report/)。
 
 手机版只统计当前这个 App，靠它自己检索历史对话，数字是估算；能检索多全，取决于 App 和你是否开启了相关功能。token 和花费在手机上拿不到。
 
@@ -151,7 +160,7 @@ git clone https://github.com/944750720/ai-annual-report && python3 ai-annual-rep
 
 ## 隐私
 
-- 以下说的是电脑版；手机版由你所用的 AI App 处理，适用该 App 自己的隐私政策。
+- 以下说的是电脑版；手机版由你所用的 AI App 处理，适用该 App 自己的隐私政策。卡片页面会从 jsDelivr 下载模板文件，报告数据不会传给它，也不会传给卡片网页的服务器。
 - 统计全程在本机完成：程序禁用了网络，页面的 CSP 也禁止任何请求。
 - AI 文案只拿到汇总数字（次数、token、花费、软件和模型名、任务类别），不含会话标题、项目名和对话；不让 agent 写文案、也不加 `--ai` 时完全离线。
 - 只读：不改、不删原始记录，跳过所有凭据文件。

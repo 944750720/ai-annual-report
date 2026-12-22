@@ -1,6 +1,6 @@
 {
   "name": "ai-annual-report",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "AI 年度报告 / AI 年間レポート / AI Annual Report: an offline, NetEase-Cloud-Music-style yearly report of how you used Claude Code, Codex, Cursor and 50+ other AI tools, with share-ready images.",
   "bin": {
     "ai-annual-report": "bin/cli.js"
